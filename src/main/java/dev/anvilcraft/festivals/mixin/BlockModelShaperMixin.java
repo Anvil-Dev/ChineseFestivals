@@ -5,7 +5,7 @@ import dev.anvilcraft.festivals.features.IFeature;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import org.spongepowered.asm.mixin.Final;
@@ -28,7 +28,7 @@ public abstract class BlockModelShaperMixin {
         for (Supplier<IFeature> featureSupplier : Features.FEATURES) {
             IFeature feature = featureSupplier.get();
             if (feature.isNow()) {
-                ResourceLocation resourceLocation = feature.getBlockReplace(blockState);
+                Identifier resourceLocation = feature.getBlockReplace(blockState);
                 StandaloneModelKey<BlockStateModel> modelKey = IFeature.BLOCK_MODEL_REGISTER.get(resourceLocation);
                 if (modelKey == null) continue;
                 BlockStateModel blockStateModel = this.modelManager.getStandaloneModel(modelKey);

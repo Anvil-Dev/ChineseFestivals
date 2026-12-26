@@ -3,7 +3,7 @@ package dev.anvilcraft.festivals.client.extension;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface IItemFrameRenderStateExtension {
     @Nullable

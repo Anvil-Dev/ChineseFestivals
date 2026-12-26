@@ -7,7 +7,6 @@ import dev.anvilcraft.festivals.client.extension.IItemFrameRenderStateExtension;
 import dev.anvilcraft.festivals.features.Features;
 import dev.anvilcraft.festivals.features.IFeature;
 import dev.anvilcraft.festivals.features.impl.ThreeDFood;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
@@ -15,8 +14,9 @@ import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.Item;
@@ -44,7 +44,7 @@ abstract class ItemFrameRenderMixin<T extends ItemFrame> {
         for (Supplier<IFeature> featureSupplier : Features.FEATURES) {
             IFeature feature = featureSupplier.get();
             if (feature.isNow()) {
-                ResourceLocation resourceLocation = feature.getItemFrameReplace(itemFrame, itemStack);
+                Identifier resourceLocation = feature.getItemFrameReplace(itemFrame, itemStack);
                 StandaloneModelKey<BlockStateModel> replace = IFeature.BLOCK_MODEL_REGISTER.get(resourceLocation);
                 if (replace != null) {
                     frameModel = replace;
@@ -80,13 +80,13 @@ abstract class ItemFrameRenderMixin<T extends ItemFrame> {
         for (Supplier<IFeature> featureSupplier : Features.FEATURES) {
             IFeature feature = featureSupplier.get();
             if (!feature.isNow()) continue;
-            Map<Item, Supplier<ResourceLocation>> foodReplace = feature.get3DFoodReplace();
-            for (Map.Entry<Item, Supplier<ResourceLocation>> entry : foodReplace.entrySet()) {
+            Map<Item, Supplier<Identifier>> foodReplace = feature.get3DFoodReplace();
+            for (Map.Entry<Item, Supplier<Identifier>> entry : foodReplace.entrySet()) {
                 if (!itemStack.is(entry.getKey())) continue;
-                Supplier<ResourceLocation> value = entry.getValue();
+                Supplier<Identifier> value = entry.getValue();
                 if (value == null) continue;
-                ResourceLocation resourceLocation = value.get();
-                ResourceLocation modelLocation = IFeature.ITEM_MODEL_REGISTER.get(resourceLocation);
+                Identifier resourceLocation = value.get();
+                Identifier modelLocation = IFeature.ITEM_MODEL_REGISTER.get(resourceLocation);
                 if (modelLocation != null) {
                     ItemStack displayStack = itemStack.copy();
                     displayStack.set(DataComponents.ITEM_MODEL, modelLocation);
@@ -99,14 +99,14 @@ abstract class ItemFrameRenderMixin<T extends ItemFrame> {
     }
 
     @WrapOperation(
-        method = "render(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+        method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/RenderType;entitySolidZOffsetForward(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;"
+            target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entitySolidZOffsetForward(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"
         )
     )
     private RenderType frameToCutout(
-        ResourceLocation location,
+        Identifier location,
         Operation<RenderType> original,
         @Local(argsOnly = true) ItemFrameRenderState state
     ) {
@@ -117,7 +117,7 @@ abstract class ItemFrameRenderMixin<T extends ItemFrame> {
     }
 
     @WrapOperation(
-        method = "render(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+        method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;getBlockModel(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/client/renderer/block/model/BlockStateModel;"

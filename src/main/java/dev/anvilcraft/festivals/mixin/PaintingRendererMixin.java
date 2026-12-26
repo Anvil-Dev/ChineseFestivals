@@ -9,14 +9,16 @@ import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.client.renderer.CustomPaintingRenderer;
 import dev.anvilcraft.festivals.features.Features;
 import dev.anvilcraft.festivals.features.IFeature;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.PaintingRenderer;
 import net.minecraft.client.renderer.entity.state.PaintingRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,8 +30,8 @@ import java.util.function.Supplier;
 @Mixin(PaintingRenderer.class)
 abstract class PaintingRendererMixin {
     @WrapOperation(
-        method = "extractRenderState(Lnet/minecraft/world/entity/decoration/Painting;Lnet/minecraft/client/renderer/entity/state/PaintingRenderState;F)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/decoration/Painting;getVariant()Lnet/minecraft/core/Holder;")
+        method = "extractRenderState(Lnet/minecraft/world/entity/decoration/painting/Painting;Lnet/minecraft/client/renderer/entity/state/PaintingRenderState;F)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/decoration/painting/Painting;getVariant()Lnet/minecraft/core/Holder;")
     )
     private Holder<PaintingVariant> modifyVariant(Painting instance, Operation<Holder<PaintingVariant>> original) {
         for (Supplier<IFeature> feature : Features.FEATURES) {
@@ -43,19 +45,19 @@ abstract class PaintingRendererMixin {
     }
 
     @WrapOperation(
-        method = "render(Lnet/minecraft/client/renderer/entity/state/PaintingRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+        method = "submit(Lnet/minecraft/client/renderer/entity/state/PaintingRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/RenderType;entitySolidZOffsetForward(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;"
+            target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entitySolidZOffsetForward(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"
         )
     )
     private RenderType modifyRenderType(
-        ResourceLocation location,
+        Identifier location,
         Operation<RenderType> original,
         @Local(argsOnly = true) PaintingRenderState renderState
     ) {
         if (renderState.variant != null && ChineseFestivals.MOD_ID.equals(renderState.variant.assetId().getNamespace())) {
-            return RenderType.entityCutout(location);
+            return RenderTypes.entityCutout(location);
         }
         return original.call(location);
     }
@@ -79,8 +81,9 @@ abstract class PaintingRendererMixin {
     @Inject(method = "renderPainting", at = @At("HEAD"), cancellable = true)
     private void rewriteRenderer(
         PoseStack poseStack,
-        VertexConsumer vertexConsumer,
-        int[] lightCoords,
+        SubmitNodeCollector nodeCollector,
+        RenderType renderType,
+        int[] lightCoordsPerBlock,
         int width,
         int height,
         TextureAtlasSprite frontSprite,
@@ -88,7 +91,11 @@ abstract class PaintingRendererMixin {
         CallbackInfo ci
     ) {
         if (!ChineseFestivals.MOD_ID.equals(frontSprite.contents().name().getNamespace())) return;
-        CustomPaintingRenderer.render(poseStack, vertexConsumer, lightCoords, width, height, frontSprite, this::vertex);
+        nodeCollector.submitCustomGeometry(
+            poseStack,
+            renderType,
+            (pose, consumer) -> CustomPaintingRenderer.render(pose, consumer, lightCoordsPerBlock, width, height, frontSprite, this::vertex)
+        );
         ci.cancel();
     }
 }

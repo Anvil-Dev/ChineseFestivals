@@ -5,14 +5,14 @@ import dev.anvilcraft.festivals.features.Feature;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class Lanterns extends Feature {
     public Lanterns(String id, IFestival... enableTimes) {
@@ -26,7 +26,7 @@ public class Lanterns extends Feature {
     }
 
     @Override
-    public @Nullable ResourceLocation getBlockReplace(BlockState blockState) {
+    public @Nullable Identifier getBlockReplace(BlockState blockState) {
         if (blockState.is(Blocks.LANTERN) && blockState.getValue(LanternBlock.HANGING)) {
             return ChineseFestivals.of("lantern_hanging");
         }
@@ -38,7 +38,7 @@ public class Lanterns extends Feature {
 
     @Override
     public @Nullable String getBlockTranslateReplace(Block block) {
-        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
+        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
         if (block instanceof LanternBlock && "minecraft".equals(key.getNamespace())) {
             switch (key.getPath()) {
                 case "lantern":

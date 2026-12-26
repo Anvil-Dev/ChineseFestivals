@@ -4,10 +4,10 @@ import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.festivals.*;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -17,30 +17,30 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface IFeature {
-    Map<ResourceLocation, ResourceLocation> ITEM_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
-    Map<ResourceLocation, ResourceLocation> BLOCK_MODEL_LOCATIONS = Collections.synchronizedMap(new HashMap<>());
-    Map<ResourceLocation, StandaloneModelKey<BlockStateModel>> BLOCK_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
-    Map<ResourceLocation, Supplier<Item>> ITEM_REGISTER = new HashMap<>();
-    Map<ResourceLocation, Supplier<PaintingVariant>> PAINTING_REGISTER = new HashMap<>();
+    Map<Identifier, Identifier> ITEM_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
+    Map<Identifier, Identifier> BLOCK_MODEL_LOCATIONS = Collections.synchronizedMap(new HashMap<>());
+    Map<Identifier, StandaloneModelKey<BlockStateModel>> BLOCK_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
+    Map<Identifier, Supplier<Item>> ITEM_REGISTER = new HashMap<>();
+    Map<Identifier, Supplier<PaintingVariant>> PAINTING_REGISTER = new HashMap<>();
 
     String getId();
 
     boolean isNow();
 
-    default void registerItemModel(ResourceLocation location) {
+    default void registerItemModel(Identifier location) {
         IFeature.ITEM_MODEL_REGISTER.put(location, location);
     }
 
-    default void registerBlockModel(ResourceLocation location) {
-        ResourceLocation modelId = location.withPrefix("block/");
+    default void registerBlockModel(Identifier location) {
+        Identifier modelId = location.withPrefix("block/");
         IFeature.BLOCK_MODEL_LOCATIONS.put(location, modelId);
         IFeature.BLOCK_MODEL_REGISTER.putIfAbsent(location, new StandaloneModelKey<>(modelId::toString));
     }
 
-    default Map<Item, Supplier<ResourceLocation>> getItemReplace() {
+    default Map<Item, Supplier<Identifier>> getItemReplace() {
         return Collections.emptyMap();
     }
 
@@ -48,11 +48,11 @@ public interface IFeature {
         return Collections.emptyMap();
     }
 
-    default Map<Item, Supplier<ResourceLocation>> get3DFoodReplace() {
+    default Map<Item, Supplier<Identifier>> get3DFoodReplace() {
         return Collections.emptyMap();
     }
 
-    default @Nullable ResourceLocation getBlockReplace(BlockState blockState) {
+    default @Nullable Identifier getBlockReplace(BlockState blockState) {
         return null;
     }
 
@@ -64,7 +64,7 @@ public interface IFeature {
         return null;
     }
 
-    default @Nullable ResourceLocation getItemFrameReplace(ItemFrame itemFrame, ItemStack innerItem) {
+    default @Nullable Identifier getItemFrameReplace(ItemFrame itemFrame, ItemStack innerItem) {
         return null;
     }
 
@@ -87,7 +87,7 @@ public interface IFeature {
     }
 
     static PaintingVariant registerPainting(String id, int widthBlocks, int heightBlocks) {
-        ResourceLocation location = ChineseFestivals.of(id);
+        Identifier location = ChineseFestivals.of(id);
         PaintingVariant variant = new PaintingVariant(
             widthBlocks,
             heightBlocks,

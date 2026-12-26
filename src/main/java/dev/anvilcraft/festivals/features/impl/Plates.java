@@ -6,13 +6,13 @@ import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class Plates extends Feature {
     public Plates(String id, IFestival... enableTimes) {
@@ -26,7 +26,7 @@ public class Plates extends Feature {
     }
 
     @Override
-    public @Nullable ResourceLocation getItemFrameReplace(ItemFrame itemFrame, ItemStack innerItem) {
+    public @Nullable Identifier getItemFrameReplace(ItemFrame itemFrame, ItemStack innerItem) {
         if (itemFrame.getXRot() == -90.0 && innerItem.has(DataComponents.FOOD)) {
             return itemFrame instanceof GlowItemFrame ? ChineseFestivals.of("plate") : ChineseFestivals.of("plate_dark");
         }

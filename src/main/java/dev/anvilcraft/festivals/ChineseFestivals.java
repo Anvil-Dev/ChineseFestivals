@@ -8,7 +8,7 @@ import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -32,7 +32,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 @Mod(value = ChineseFestivals.MOD_ID, dist = Dist.CLIENT)
 public class ChineseFestivals {
@@ -73,8 +73,8 @@ public class ChineseFestivals {
         }
     }
 
-    public static ResourceLocation of(String id) {
-        return ResourceLocation.fromNamespaceAndPath(ChineseFestivals.MOD_ID, id);
+    public static Identifier of(String id) {
+        return Identifier.fromNamespaceAndPath(ChineseFestivals.MOD_ID, id);
     }
 
     public static IFeature getOrCreateFeature(String id, BiFunction<String, IFestival[], IFeature> featureGenerator) {
@@ -121,8 +121,8 @@ public class ChineseFestivals {
         @SubscribeEvent
         public static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
             Features.FEATURES.forEach(Supplier::get);
-            for (Map.Entry<ResourceLocation, StandaloneModelKey<BlockStateModel>> entry : IFeature.BLOCK_MODEL_REGISTER.entrySet()) {
-                ResourceLocation modelId = IFeature.BLOCK_MODEL_LOCATIONS.get(entry.getKey());
+            for (Map.Entry<Identifier, StandaloneModelKey<BlockStateModel>> entry : IFeature.BLOCK_MODEL_REGISTER.entrySet()) {
+                Identifier modelId = IFeature.BLOCK_MODEL_LOCATIONS.get(entry.getKey());
                 if (modelId != null) {
                     event.register(entry.getValue(), SimpleUnbakedStandaloneModel.blockStateModel(modelId));
                 }

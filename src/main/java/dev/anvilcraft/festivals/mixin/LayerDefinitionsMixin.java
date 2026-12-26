@@ -21,7 +21,7 @@ abstract class LayerDefinitionsMixin {
         method = "createRoots",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/model/BoatModel;createBoatModel()Lnet/minecraft/client/model/geom/builders/LayerDefinition;"
+            target = "Lnet/minecraft/client/model/object/boat/BoatModel;createBoatModel()Lnet/minecraft/client/model/geom/builders/LayerDefinition;"
         )
     )
     private static void createRoots(

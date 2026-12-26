@@ -5,7 +5,7 @@ import dev.anvilcraft.festivals.features.Feature;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -31,8 +31,8 @@ public class ThreeDFood extends Feature {
     }
 
     @Override
-    public Map<Item, Supplier<ResourceLocation>> get3DFoodReplace() {
-        Map<Item, Supplier<ResourceLocation>> map = Collections.synchronizedMap(new HashMap<>());
+    public Map<Item, Supplier<Identifier>> get3DFoodReplace() {
+        Map<Item, Supplier<Identifier>> map = Collections.synchronizedMap(new HashMap<>());
         map.put(Items.APPLE, () -> ChineseFestivals.of("apple_3d"));
         map.put(Items.COOKIE, () -> ChineseFestivals.of("cookie_3d"));
         return map;

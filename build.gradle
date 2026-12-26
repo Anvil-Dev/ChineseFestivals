@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.140'
+    id 'net.neoforged.moddev' version '2.0.152'
     alias libs.plugins.lombok
 }
 
@@ -67,7 +67,7 @@ neoForge {
         }
 
         data {
-            data()
+            clientData()
 
 
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
@@ -93,7 +93,6 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 dependencies {
     implementation libs.lunar
     jarJar libs.lunar
-    additionalRuntimeClasspath libs.lunar
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -132,7 +131,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             groupId = project.group
-            artifactId = project.archivesBaseName
+            artifactId = base.archivesName.get()
             version = project.version
 
             from components.java
@@ -172,5 +171,5 @@ idea {
 }
 
 lombok {
-    version = "1.18.34"
+    version = "1.18.44"
 }

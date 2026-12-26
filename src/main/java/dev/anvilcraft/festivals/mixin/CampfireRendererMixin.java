@@ -2,46 +2,71 @@ package dev.anvilcraft.festivals.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.anvilcraft.festivals.client.extension.ICampfireRenderStateExtension;
 import dev.anvilcraft.festivals.festivals.Festivals;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.CampfireRenderer;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.blockentity.state.CampfireRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.phys.Vec3;
-import org.spongepowered.asm.mixin.Final;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.List;
+
 @Mixin(CampfireRenderer.class)
 abstract class CampfireRendererMixin {
-    @Shadow
-    @Final
-    private ItemRenderer itemRenderer;
+    @Inject(
+        method = "extractRenderState(Lnet/minecraft/world/level/block/entity/CampfireBlockEntity;Lnet/minecraft/client/renderer/blockentity/state/CampfireRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V",
+        at = @At("TAIL")
+    )
+    private void extractHotpotState(
+        CampfireBlockEntity blockEntity,
+        CampfireRenderState state,
+        float partialTick,
+        Vec3 cameraPos,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress,
+        CallbackInfo ci
+    ) {
+        ICampfireRenderStateExtension ext = (ICampfireRenderStateExtension) state;
+        ext.chineseFestivals$setLit(blockEntity.getBlockState().getValue(CampfireBlock.LIT));
+        ext.chineseFestivals$setGameTime(blockEntity.getLevel() != null ? blockEntity.getLevel().getGameTime() : 0L);
+        ext.chineseFestivals$setPartialTick(partialTick);
+        ext.chineseFestivals$setPosLong(blockEntity.getBlockPos().asLong());
+    }
 
-    @Inject(method = "render(Lnet/minecraft/world/level/block/entity/CampfireBlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/world/phys/Vec3;)V", at = @At("HEAD"), cancellable = true)
-    public void render(CampfireBlockEntity campfireBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 cameraPos, CallbackInfo ci) {
-        Boolean bl = campfireBlockEntity.getBlockState().getValue(CampfireBlock.LIT);
-        if (Festivals.DONG_ZHI_FESTIVAL.isNow() && bl) {
-            Direction direction = campfireBlockEntity.getBlockState().getValue(CampfireBlock.FACING);
-            NonNullList<ItemStack> nonNullList = campfireBlockEntity.getItems();
-            int k = (int) campfireBlockEntity.getBlockPos().asLong();
-            long gameTime = campfireBlockEntity.getLevel() != null ? campfireBlockEntity.getLevel().getGameTime() : 0;
-            BlockPos pos = campfireBlockEntity.getBlockPos();
-            gameTime += pos.asLong();
-            for (int l = 0; l < nonNullList.size(); ++l) {
-                double time = Math.floorMod(gameTime + l, 6) + f;
+    @Inject(
+        method = "submit(Lnet/minecraft/client/renderer/blockentity/state/CampfireRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+        at = @At("HEAD"),
+        cancellable = true
+    )
+    private void submitHotpot(
+        CampfireRenderState renderState,
+        PoseStack poseStack,
+        SubmitNodeCollector nodeCollector,
+        CameraRenderState cameraRenderState,
+        CallbackInfo ci
+    ) {
+        ICampfireRenderStateExtension ext = (ICampfireRenderStateExtension) renderState;
+        if (Festivals.DONG_ZHI_FESTIVAL.isNow() && ext.chineseFestivals$isLit()) {
+            Direction direction = renderState.facing;
+            List<ItemStackRenderState> items = renderState.items;
+            long gameTime = ext.chineseFestivals$getGameTime() + ext.chineseFestivals$getPosLong();
+            float partialTick = ext.chineseFestivals$getPartialTick();
+            for (int l = 0; l < items.size(); ++l) {
+                double time = Math.floorMod(gameTime + l, 6) + partialTick;
                 double n = Math.sin(time);
-                ItemStack itemStack = nonNullList.get(l);
-                if (itemStack != ItemStack.EMPTY) {
+                ItemStackRenderState itemState = items.get(l);
+                if (!itemState.isEmpty()) {
                     poseStack.pushPose();
                     poseStack.translate(0.5F, 0.33921875F + n * 0.018F, 0.5F);
                     Direction direction2 = Direction.from2DDataValue((l + direction.get2DDataValue()) % 4);
@@ -51,7 +76,7 @@ abstract class CampfireRendererMixin {
                     poseStack.mulPose(Axis.ZP.rotationDegrees((float) (2.5F * n)));
                     poseStack.translate(-0.2625F, -0.2625F, 0.0F);
                     poseStack.scale(0.375F, 0.375F, 0.375F);
-                    this.itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED, i, j, poseStack, multiBufferSource, campfireBlockEntity.getLevel(), k + l);
+                    itemState.submit(poseStack, nodeCollector, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                     poseStack.popPose();
                 }
             }

@@ -4,16 +4,16 @@ import dev.anvilcraft.festivals.features.Feature;
 import dev.anvilcraft.festivals.features.IFeature;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
-import net.minecraft.world.entity.decoration.PaintingVariants;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
+import net.minecraft.world.entity.decoration.painting.PaintingVariants;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class Couplets extends Feature {
     private static final PaintingVariant COUPLET_LEFT = IFeature.registerPainting("couplet_left", 1, 2);
@@ -31,7 +31,7 @@ public class Couplets extends Feature {
 
     @Override
     public @Nullable PaintingVariant getPaintingReplace(Painting painting) {
-        ResourceLocation location = painting.getVariant().unwrapKey().orElse(PaintingVariants.KEBAB).location();
+        Identifier location = painting.getVariant().unwrapKey().orElse(PaintingVariants.KEBAB).identifier();
         if ("minecraft".equals(location.getNamespace())) {
             switch (location.getPath()) {
                 case "graham":

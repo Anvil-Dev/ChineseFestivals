@@ -12,6 +12,7 @@
     "BoatRendererMixin",
     "CampfireBlockMixin",
     "CampfireRendererMixin",
+    "CampfireRenderStateMixin",
     "FireworkParticles$StarterAccessor",
     "FireworkParticles$StarterMixin",
     "ItemFrameMixin",

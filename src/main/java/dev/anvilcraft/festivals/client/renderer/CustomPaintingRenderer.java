@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 public class CustomPaintingRenderer {
     public static void render(
-        PoseStack poseStack,
+        PoseStack.Pose pose,
         VertexConsumer vertexConsumer,
         int[] lightCoords,
         int width,
@@ -15,7 +15,6 @@ public class CustomPaintingRenderer {
         TextureAtlasSprite frontSprite,
         Vertex vertex
     ) {
-        PoseStack.Pose pose = poseStack.last();
         float f = (float) (-width) / 2.0F;
         float g = (float) (-height) / 2.0F;
         double d = 1.0 / (double) width;

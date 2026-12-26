@@ -7,7 +7,7 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 @Mixin(ItemFrameRenderState.class)
 public abstract class ItemFrameRenderStateMixin implements IItemFrameRenderStateExtension {
