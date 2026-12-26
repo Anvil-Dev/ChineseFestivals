@@ -77,8 +77,7 @@ abstract class BoatRendererMixin implements BoatRendererExt {
                     chineseFestivals$LOONG_BOAT_TEXTURE,
                     lightCoords,
                     OverlayTexture.NO_OVERLAY,
-                    state.outlineColor,
-                    null
+                    state.outlineColor
                 );
             }
             ci.cancel();

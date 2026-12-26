@@ -11,7 +11,6 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.AbstractBoatRenderer;
 import net.minecraft.client.renderer.entity.state.BoatRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,7 +45,7 @@ abstract class AbstractBoatRendererMixin implements BoatRendererExt {
         method = "submit(Lnet/minecraft/client/renderer/entity/state/BoatRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/resources/Identifier;IIILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"
+            target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/resources/Identifier;III)V"
         )
     )
     private <S> void replaceBoatModel(
@@ -58,7 +57,6 @@ abstract class AbstractBoatRendererMixin implements BoatRendererExt {
         int lightCoords,
         int overlayCoords,
         int outlineColor,
-        ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
         Operation<Void> original
     ) {
         if (this.chineseFestivals$isLoongBoatActive()) {
@@ -74,12 +72,11 @@ abstract class AbstractBoatRendererMixin implements BoatRendererExt {
                     chineseFestivals$LOONG_BOAT_TEXTURE,
                     lightCoords,
                     overlayCoords,
-                    outlineColor,
-                    crumblingOverlay
+                    outlineColor
                 );
                 return;
             }
         }
-        original.call(instance, model, renderState, poseStack, texture, lightCoords, overlayCoords, outlineColor, crumblingOverlay);
+        original.call(instance, model, renderState, poseStack, texture, lightCoords, overlayCoords, outlineColor);
     }
 }
