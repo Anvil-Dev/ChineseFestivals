@@ -1,9 +1,17 @@
 [versions]
+modDevGradleLegacy = "2.0.74"
 lombok = "8.7.1"
 lunar = "1.7.7"
+mixin = "0.8.5"
+mixinExtras = "0.5.0"
+annotations = "24.1.0"
 
 [libraries]
 lunar = { group = "cn.6tail", name = "lunar", version.ref = "lunar" }
+annotations = { group = "org.jetbrains", name = "annotations", version.ref = "annotations" }
+mixinextras-common = { group = "io.github.llamalad7", name = "mixinextras-common", version.ref = "mixinExtras" }
+mixinextras-forge = { group = "io.github.llamalad7", name = "mixinextras-forge", version.ref = "mixinExtras" }
 
 [plugins]
+modDevGradleLegacy = { id = "net.neoforged.moddev.legacyforge", version.ref = "modDevGradleLegacy" }
 lombok = { id = "io.freefair.lombok", version.ref = "lombok" }

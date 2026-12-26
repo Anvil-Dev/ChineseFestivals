@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.140'
+    alias libs.plugins.modDevGradleLegacy
     alias libs.plugins.lombok
 }
 
@@ -31,52 +31,53 @@ group = mod_group_id
 
 repositories {
     mavenLocal()
+    mavenCentral()
+    maven {
+        name = 'ParchmentMC'
+        url = 'https://maven.parchmentmc.org'
+    }
 }
 
 base {
     archivesName = "${project.name}-${project.minecraft_version}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-neoForge {
-    version = project.neo_version
+legacyForge {
+    version = project.forge_version
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
         minecraftVersion = project.parchment_minecraft_version
     }
 
-
     runs {
         client {
             client()
-
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         server {
             server()
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         gameTestServer {
             type = "gameTestServer"
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         data {
             data()
-
-
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
-
             logLevel = org.slf4j.event.Level.DEBUG
+            jvmArgument '-XX:+IgnoreUnrecognizedVMOptions'
         }
     }
 
@@ -87,25 +88,41 @@ neoForge {
     }
 }
 
+mixin {
+    add sourceSets.main, "${project.mod_id}.refmap.json"
+    config "${project.mod_id}.mixins.json"
+}
+
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
-
 dependencies {
+    compileOnly libs.annotations
+
     implementation libs.lunar
     jarJar libs.lunar
     additionalRuntimeClasspath libs.lunar
+
+    annotationProcessor "org.spongepowered:mixin:${libs.versions.mixin.get()}:processor"
+    annotationProcessor libs.mixinextras.common
+    compileOnly libs.mixinextras.common
+    modImplementation libs.mixinextras.forge
+    jarJar libs.mixinextras.forge
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [minecraft_version      : minecraft_version,
                              minecraft_version_range: minecraft_version_range,
-                             neo_version            : neo_version,
-                             neo_version_range      : neo_version_range,
+                             forge_version          : forge_version,
+                             forge_version_range    : forge_version_range,
                              loader_version_range   : loader_version_range,
                              mod_id                 : mod_id,
                              mod_name               : mod_name,
                              mod_license            : mod_license,
-                             mod_version            : mod_version,
+                             mod_version            : version,
                              mod_authors            : mod_authors,
                              mod_description        : mod_description]
     inputs.properties replaceProperties
@@ -115,7 +132,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 
 sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
 
 tasks.register('sourcesJar', Jar) {
     from delombok.outputs.files
@@ -124,7 +141,7 @@ tasks.register('sourcesJar', Jar) {
 }
 
 artifacts {
-    archives tasks.jar
+    archives tasks.named('reobfJar')
     archives tasks.sourcesJar
 }
 
@@ -132,7 +149,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             groupId = project.group
-            artifactId = project.archivesBaseName
+            artifactId = project.base.archivesName.get()
             version = project.version
 
             from components.java
@@ -141,9 +158,7 @@ publishing {
         }
     }
 
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
     repositories {
-        // Add repositories to publish to here.
         def MAVEN_URL = System.getenv("MAVEN_URL")
         if (MAVEN_URL != null) {
             maven {
@@ -158,6 +173,9 @@ publishing {
 }
 
 jar {
+    manifest.attributes([
+        'MixinConfigs': "${project.mod_id}.mixins.json"
+    ])
     from(project.file("LICENSE"))
     from(project.file("ASSETS_LICENSE"))
     from(project.file("README.md"))

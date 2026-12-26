@@ -21,6 +21,10 @@ public class Couplets extends Feature {
     private static final PaintingVariant COUPLET_TOP = IFeature.registerPainting("couplet_top", 32, 16);
     private static final PaintingVariant COUPLET_FU = IFeature.registerPainting("couplet_fu", 32, 32);
 
+    public static void init() {
+        // Trigger static initialization so PaintingVariant entries are registered before RegisterEvent
+    }
+
     public Couplets(String id, IFestival... enableTimes) {
         super(id, Festivals.CHINESE_SPRING_FESTIVAL);
         if (enableTimes.length > 0) {

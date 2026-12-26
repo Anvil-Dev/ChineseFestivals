@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.decoration.Painting;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 public class CustomPaintingRenderer {
     public static void render(
@@ -20,15 +22,15 @@ public class CustomPaintingRenderer {
         TextureAtlasSprite textureAtlasSprite,
         Vertex vertex
     ) {
-        poseStack.pushPose();
-        poseStack.scale(1f / 16f, 1f / 16f, 1f / 16f);
         PoseStack.Pose pose = poseStack.last();
+        Matrix4f matrix4f = pose.pose();
+        Matrix3f matrix3f = pose.normal();
         float f = (float) (-i) / 2.0F;
         float g = (float) (-j) / 2.0F;
         int w = i / 16;
         int x = j / 16;
-        double d = 1.0 / (double) w;
-        double e = 1.0 / (double) x;
+        double d = 16.0 / (double) w;
+        double e = 16.0 / (double) x;
 
         for (int y = 0; y < w; ++y) {
             for (int z = 0; z < x; ++z) {
@@ -57,23 +59,23 @@ public class CustomPaintingRenderer {
                 }
 
                 int ah = LevelRenderer.getLightColor(painting.level(), new BlockPos(ae, af, ag));
-                float ai = textureAtlasSprite.getU((float) (d * (double) (w - y)));
-                float aj = textureAtlasSprite.getU((float) (d * (double) (w - (y + 1))));
-                float ak = textureAtlasSprite.getV((float) (e * (double) (x - z)));
-                float al = textureAtlasSprite.getV((float) (e * (double) (x - (z + 1))));
-                vertex.run(pose, vertexConsumer, aa, ad, aj, ak, DebugCommands.test, 0, 0, -1, ah);
-                vertex.run(pose, vertexConsumer, ab, ad, ai, ak, DebugCommands.test, 0, 0, -1, ah);
-                vertex.run(pose, vertexConsumer, ab, ac, ai, al, DebugCommands.test, 0, 0, -1, ah);
-                vertex.run(pose, vertexConsumer, aa, ac, aj, al, DebugCommands.test, 0, 0, -1, ah);
+                float ai = textureAtlasSprite.getU(d * (double) (w - y));
+                float aj = textureAtlasSprite.getU(d * (double) (w - (y + 1)));
+                float ak = textureAtlasSprite.getV(e * (double) (x - z));
+                float al = textureAtlasSprite.getV(e * (double) (x - (z + 1)));
+                vertex.run(matrix4f, matrix3f, vertexConsumer, aa, ad, aj, ak, DebugCommands.test, 0, 0, -1, ah);
+                vertex.run(matrix4f, matrix3f, vertexConsumer, ab, ad, ai, ak, DebugCommands.test, 0, 0, -1, ah);
+                vertex.run(matrix4f, matrix3f, vertexConsumer, ab, ac, ai, al, DebugCommands.test, 0, 0, -1, ah);
+                vertex.run(matrix4f, matrix3f, vertexConsumer, aa, ac, aj, al, DebugCommands.test, 0, 0, -1, ah);
             }
         }
-        poseStack.popPose();
     }
 
     @FunctionalInterface
     public interface Vertex {
         void run(
-            PoseStack.Pose pose,
+            Matrix4f pose,
+            Matrix3f normal,
             VertexConsumer consumer,
             float x,
             float y,

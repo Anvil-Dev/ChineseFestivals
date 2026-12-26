@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -24,8 +25,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Map;
 import java.util.function.Supplier;
@@ -36,20 +35,31 @@ abstract class ItemFrameRenderMixin {
     @Final
     private ItemRenderer itemRenderer;
 
-    @Inject(
-        method = "getFrameModelResourceLoc",
-        at = @At("HEAD"),
-        cancellable = true
+    @WrapOperation(
+        method = "render(Lnet/minecraft/world/entity/decoration/ItemFrame;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/resources/model/ModelManager;getModel(Lnet/minecraft/client/resources/model/ModelResourceLocation;)Lnet/minecraft/client/resources/model/BakedModel;"
+        )
     )
-    private void getRenderModel(ItemFrame itemFrame, ItemStack itemStack, CallbackInfoReturnable<ModelResourceLocation> cir) {
+    private <T extends ItemFrame> BakedModel getRenderModel(
+        ModelManager instance,
+        ModelResourceLocation modelLocation,
+        Operation<BakedModel> original,
+        @Local(argsOnly = true) T itemFrame,
+        @Local ItemStack itemStack
+    ) {
         for (Supplier<IFeature> featureSupplier : Features.FEATURES) {
             IFeature feature = featureSupplier.get();
             if (feature.isNow()) {
                 ResourceLocation resourceLocation = feature.getItemFrameReplace(itemFrame, itemStack);
-                ModelResourceLocation replace = IFeature.BLOCK_MODEL_REGISTER.get(resourceLocation);
-                if (replace != null) cir.setReturnValue(replace);
+                ResourceLocation replace = IFeature.BLOCK_MODEL_REGISTER.get(resourceLocation);
+                if (replace != null) {
+                    return instance.getModel(replace);
+                }
             }
         }
+        return original.call(instance, modelLocation);
     }
 
     @WrapOperation(
@@ -86,6 +96,7 @@ abstract class ItemFrameRenderMixin {
     ) {
         if (!Features.PLATES.get().isNow() || itemFrame.getXRot() != -90.0 || itemStack.isEmpty()) {
             original.call(instance, stack, displayContext, combinedLight, combinedOverlay, poseStack, bufferSource, level, seed);
+            return;
         }
         for (Supplier<IFeature> featureSupplier : Features.FEATURES) {
             IFeature feature = featureSupplier.get();
@@ -96,8 +107,9 @@ abstract class ItemFrameRenderMixin {
                 Supplier<ResourceLocation> value = entry.getValue();
                 if (value == null) continue;
                 ResourceLocation resourceLocation = value.get();
-                ModelResourceLocation modelResourceLocation = IFeature.ITEM_MODEL_REGISTER.get(resourceLocation);
-                BakedModel bakedModel = this.itemRenderer.getItemModelShaper().getModelManager().getModel(modelResourceLocation);
+                ResourceLocation modelLocation = IFeature.ITEM_MODEL_REGISTER.get(resourceLocation);
+                if (modelLocation == null) continue;
+                BakedModel bakedModel = this.itemRenderer.getItemModelShaper().getModelManager().getModel(modelLocation);
                 this.itemRenderer.render(
                     itemStack,
                     ItemDisplayContext.FIXED,

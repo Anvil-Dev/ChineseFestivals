@@ -2,7 +2,8 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.anvilcraft.festivals.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "chinese_festivals.refmap.json",
   "mixins": [
   ],
   "client": [
@@ -15,14 +16,17 @@
     "CampfireRendererMixin",
     "FireworkParticles$StarterAccessor",
     "FireworkParticles$StarterMixin",
+    "ForgeItemModelShaperMixin",
     "ItemFrameRenderMixin",
     "LayerDefinitionsMixin",
     "LevelRendererMixin",
-    "PaintingRendererMixin",
-    "RegistryAwareItemModelShaperMixin"
+    "PaintingRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"
   },
   "overwrites": {
     "requireAnnotations": true

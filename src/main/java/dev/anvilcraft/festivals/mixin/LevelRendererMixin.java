@@ -1,12 +1,15 @@
 package dev.anvilcraft.festivals.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
@@ -38,12 +41,13 @@ public abstract class LevelRendererMixin {
 
     @Inject(method = "renderLevel", at = @At("RETURN"))
     private void renderLevel(
-        DeltaTracker deltaTracker,
+        PoseStack poseStack,
+        float partialTick,
+        long finishNanoTime,
         boolean renderBlockOutline,
         Camera camera,
         GameRenderer gameRenderer,
         LightTexture lightTexture,
-        Matrix4f frustumMatrix,
         Matrix4f projectionMatrix,
         CallbackInfo ci
     ) {
@@ -61,21 +65,18 @@ public abstract class LevelRendererMixin {
         method = "renderSky",
         at = @At(
             value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V",
+            target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer;)V",
             ordinal = 2
         )
     )
     private void renderSky(
-        Matrix4f frustumMatrix,
+        PoseStack poseStack,
         Matrix4f projectionMatrix,
         float partialTick,
         Camera camera,
         boolean isFoggy,
         Runnable skyFogSetup,
-        CallbackInfo ci,
-        @Local Tesselator tesselator,
-        @Local BufferBuilder bufferBuilder,
-        @Local(ordinal = 2) Matrix4f matrix4f1
+        CallbackInfo ci
     ) {
         if (
             !Festivals.MOON_FESTIVAL.isNow() ||
@@ -83,6 +84,8 @@ public abstract class LevelRendererMixin {
         ) {
             return;
         }
+        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
+        Matrix4f matrix4f1 = poseStack.last().pose();
         RenderSystem.setShaderTexture(0, chineseFestivals$MOON_LOCATION);
         int moonPhase = this.level.getMoonPhase();
         int dayTime = (int) (this.level.getDayTime() % 24000);
@@ -92,20 +95,20 @@ public abstract class LevelRendererMixin {
         float y1 = (float) row / 2.0f;
         float x2 = (float) (col + 1) / 4.0f;
         float y2 = (float) (row + 1) / 2.0f;
-        tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         float l = 25.0f;
         if (dayTime <= 18000) {
-            bufferBuilder.addVertex(matrix4f1, -l, -100.0f, l).setUv(x2, y2);
-            bufferBuilder.addVertex(matrix4f1, l, -100.0f, l).setUv(x1, y2);
-            bufferBuilder.addVertex(matrix4f1, l, -100.0f, -l).setUv(x1, y1);
-            bufferBuilder.addVertex(matrix4f1, -l, -100.0f, -l).setUv(x2, y1);
+            bufferBuilder.vertex(matrix4f1, -l, -100.0f, l).uv(x2, y2).endVertex();
+            bufferBuilder.vertex(matrix4f1, l, -100.0f, l).uv(x1, y2).endVertex();
+            bufferBuilder.vertex(matrix4f1, l, -100.0f, -l).uv(x1, y1).endVertex();
+            bufferBuilder.vertex(matrix4f1, -l, -100.0f, -l).uv(x2, y1).endVertex();
         } else {
-            bufferBuilder.addVertex(matrix4f1, l, -100.0f, -l).setUv(x2, y2);
-            bufferBuilder.addVertex(matrix4f1, -l, -100.0f, -l).setUv(x1, y2);
-            bufferBuilder.addVertex(matrix4f1, -l, -100.0f, l).setUv(x1, y1);
-            bufferBuilder.addVertex(matrix4f1, l, -100.0f, l).setUv(x2, y1);
+            bufferBuilder.vertex(matrix4f1, l, -100.0f, -l).uv(x2, y2).endVertex();
+            bufferBuilder.vertex(matrix4f1, -l, -100.0f, -l).uv(x1, y2).endVertex();
+            bufferBuilder.vertex(matrix4f1, -l, -100.0f, l).uv(x1, y1).endVertex();
+            bufferBuilder.vertex(matrix4f1, l, -100.0f, l).uv(x2, y1).endVertex();
         }
-        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
+        BufferUploader.drawWithShader(bufferBuilder.end());
     }
 
     @ModifyConstant(method = "renderSky", constant = @Constant(floatValue = 20.0f))

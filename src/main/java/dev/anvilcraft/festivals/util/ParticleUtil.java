@@ -1,6 +1,5 @@
 package dev.anvilcraft.festivals.util;
 
-import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.util.RandomSource;
 
 public class ParticleUtil {
@@ -11,8 +10,8 @@ public class ParticleUtil {
         RandomSource random,
         CreateParticle createParticle,
         double[][] particles,
-        IntList colors,
-        IntList fadeColors,
+        int[] colors,
+        int[] fadeColors,
         boolean trail,
         boolean flicker
     ) {
@@ -35,8 +34,8 @@ public class ParticleUtil {
             double xSpeed,
             double ySpeed,
             double zSpeed,
-            IntList colors,
-            IntList fadeColors,
+            int[] colors,
+            int[] fadeColors,
             boolean trail,
             boolean twinkle
         );

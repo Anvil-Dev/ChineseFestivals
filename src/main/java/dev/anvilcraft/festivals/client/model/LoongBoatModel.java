@@ -308,19 +308,19 @@ public class LoongBoatModel extends ListModel<Boat> implements WaterPatchModel {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        front.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        back.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        left.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        right.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        bottom.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        waterPatch.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleLeft.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleLeft2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleLeft3.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleRight.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleRight2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleRight3.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        front.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        back.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        left.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        right.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        bottom.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        waterPatch.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        paddleLeft.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        paddleLeft2.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        paddleLeft3.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        paddleRight.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        paddleRight2.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        paddleRight3.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
     @Override

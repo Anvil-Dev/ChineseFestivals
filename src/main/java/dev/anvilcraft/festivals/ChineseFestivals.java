@@ -4,23 +4,22 @@ import com.mojang.logging.LogUtils;
 import dev.anvilcraft.festivals.commands.DebugCommands;
 import dev.anvilcraft.festivals.features.Features;
 import dev.anvilcraft.festivals.features.IFeature;
+import dev.anvilcraft.festivals.features.impl.Couplets;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.decoration.PaintingVariant;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.IExtensionPoint;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
 import java.io.File;
@@ -33,7 +32,7 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
-@Mod(value = ChineseFestivals.MOD_ID, dist = Dist.CLIENT)
+@Mod(ChineseFestivals.MOD_ID)
 public class ChineseFestivals {
     public static final String MOD_ID = "chinese_festivals";
     public static final Logger LOGGER = LogUtils.getLogger();
@@ -41,22 +40,23 @@ public class ChineseFestivals {
     public static final String FEATURES_CONFIG = "features";
     public static @Nullable IFestival debugFestival = null;
 
-    public ChineseFestivals(IEventBus modEventBus, ModContainer modContainer) {
-        ChineseFestivals.ChineseFestivalsContext context = new ChineseFestivals.ChineseFestivalsContext();
-        context.configPath = FMLPaths.CONFIGDIR.get();
-        ChineseFestivals.init(context);
-        NeoForge.EVENT_BUS.register(this);
+    public ChineseFestivals(FMLJavaModLoadingContext context) {
+        context.registerExtensionPoint(
+            IExtensionPoint.DisplayTest.class,
+            () -> new IExtensionPoint.DisplayTest(() -> IExtensionPoint.DisplayTest.IGNORESERVERONLY, (a, b) -> true)
+        );
+        if (FMLEnvironment.dist.isClient()) {
+            ChineseFestivalsContext ctx = new ChineseFestivalsContext();
+            ctx.configPath = FMLPaths.CONFIGDIR.get();
+            ChineseFestivals.init(ctx);
+        }
     }
 
     public static void init(ChineseFestivalsContext context) {
         ChineseFestivals.context = context;
         Festivals.refresh();
+        Features.refresh();
         LOGGER.info("ChineseFestivals initialized");
-    }
-
-    @SubscribeEvent
-    public void registerCommand(RegisterClientCommandsEvent event) {
-        DebugCommands.register(event.getDispatcher());
     }
 
     public static ResourceLocation of(String id) {
@@ -102,23 +102,40 @@ public class ChineseFestivals {
         public @Nullable Path configPath = new File(".").toPath().resolve("config");
     }
 
-    @EventBusSubscriber(modid = ChineseFestivals.MOD_ID)
-    public static class ModEvents {
+    @Mod.EventBusSubscriber(modid = ChineseFestivals.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static class CommonModEvents {
         @SubscribeEvent
         public static void register(RegisterEvent event) {
-            for (Map.Entry<ResourceLocation, Supplier<PaintingVariant>> entry : IFeature.PAINTING_REGISTER.entrySet()) {
-                event.register(Registries.PAINTING_VARIANT, entry.getKey(), entry.getValue());
+            if (event.getRegistryKey().equals(Registries.PAINTING_VARIANT)) {
+                Couplets.init();
+                for (Map.Entry<ResourceLocation, Supplier<PaintingVariant>> entry : IFeature.PAINTING_REGISTER.entrySet()) {
+                    event.register(Registries.PAINTING_VARIANT, entry.getKey(), entry.getValue());
+                }
             }
         }
+    }
 
+    @Mod.EventBusSubscriber(modid = ChineseFestivals.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static class ClientModEvents {
         @SubscribeEvent
         public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
-            for (ModelResourceLocation location : IFeature.ITEM_MODEL_REGISTER.values()) {
+            if (IFeature.ITEM_MODEL_REGISTER.isEmpty() && IFeature.BLOCK_MODEL_REGISTER.isEmpty()) {
+                Features.refresh();
+            }
+            for (ResourceLocation location : IFeature.ITEM_MODEL_REGISTER.values()) {
                 event.register(location);
             }
-            for (ModelResourceLocation location : IFeature.BLOCK_MODEL_REGISTER.values()) {
+            for (ResourceLocation location : IFeature.BLOCK_MODEL_REGISTER.values()) {
                 event.register(location);
             }
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = ChineseFestivals.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+    public static class ClientForgeEvents {
+        @SubscribeEvent
+        public static void registerCommand(RegisterClientCommandsEvent event) {
+            DebugCommands.register(event.getDispatcher());
         }
     }
 }

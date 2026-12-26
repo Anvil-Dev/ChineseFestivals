@@ -49,9 +49,9 @@ abstract class BoatRendererMixin {
         method = "render(Lnet/minecraft/world/entity/vehicle/Boat;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/entity/BoatRenderer;getModelWithLocation(Lnet/minecraft/world/entity/vehicle/Boat;)Lcom/mojang/datafixers/util/Pair;"
-        ),
-        remap = false
+            target = "Lnet/minecraft/client/renderer/entity/BoatRenderer;getModelWithLocation(Lnet/minecraft/world/entity/vehicle/Boat;)Lcom/mojang/datafixers/util/Pair;",
+            remap = false
+        )
     )
     private Pair<ResourceLocation, ListModel<Boat>> get(
         BoatRenderer instance,
@@ -60,8 +60,7 @@ abstract class BoatRendererMixin {
     ) {
         if (
             !this.chineseFestivals$hasChest
-            && boat.getVariant() instanceof Boat.Type type
-            && type != Boat.Type.BAMBOO
+            && boat.getVariant() != Boat.Type.BAMBOO
             && Features.LOONG_BOAT.get().isNow()
         ) {
             return new Pair<>(ChineseFestivals.of("textures/entity/loong_boat.png"), BoatRendererMixin.chineseFestivals$model);

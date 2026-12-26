@@ -4,9 +4,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.anvilcraft.festivals.client.renderer.CustomPaintingRenderer;
 import dev.anvilcraft.festivals.features.Features;
 import dev.anvilcraft.festivals.features.IFeature;
-import dev.anvilcraft.festivals.client.renderer.CustomPaintingRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.PaintingRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -14,6 +14,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.decoration.PaintingVariant;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -52,7 +54,8 @@ abstract class PaintingRendererMixin {
 
     @Shadow
     private void vertex(
-        PoseStack.Pose pose,
+        Matrix4f pose,
+        Matrix3f normal,
         VertexConsumer consumer,
         float x,
         float y,
@@ -62,7 +65,7 @@ abstract class PaintingRendererMixin {
         int normalX,
         int normalY,
         int normalZ,
-        int packedLight
+        int lightmapUV
     ) {
     }
 
