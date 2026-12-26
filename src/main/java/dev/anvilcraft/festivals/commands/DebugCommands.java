@@ -12,6 +12,8 @@ import dev.anvilcraft.festivals.festivals.IFestival;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.function.Function;
 
@@ -52,7 +54,7 @@ public class DebugCommands {
 
     public static ArgumentBuilder<CommandSourceStack, LiteralArgumentBuilder<CommandSourceStack>> genCommands() {
         ArgumentBuilder<CommandSourceStack, LiteralArgumentBuilder<CommandSourceStack>> node = Commands.literal("set")
-            .requires(Commands.hasPermission(Commands.LEVEL_ADMINS));
+            .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_ADMIN)));
         node.then(Commands.literal("none").executes(context -> {
             ChineseFestivals.debugFestival = null;
             Festivals.refresh();

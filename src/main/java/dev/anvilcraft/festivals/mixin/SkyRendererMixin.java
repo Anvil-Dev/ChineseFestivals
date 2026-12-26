@@ -1,22 +1,21 @@
 package dev.anvilcraft.festivals.mixin;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.festivals.Festivals;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SkyRenderer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
 import net.minecraft.resources.Identifier;
@@ -41,19 +40,19 @@ public abstract class SkyRendererMixin {
     private RenderSystem.AutoStorageIndexBuffer quadIndices;
 
     @Shadow
-    protected abstract AbstractTexture getTexture(TextureManager textureManager, Identifier location);
+    protected abstract TextureHandle getTexture(TextureManager textureManager, Identifier location);
 
     @Shadow
     protected abstract Matrix4f applyCelestialBodyTransform(PoseStack poseStack, float height, float size);
 
     @Unique
-    private AbstractTexture chineseFestivals$moonTexture;
+    private TextureHandle chineseFestivals$moonTexture;
 
     @Unique
     private GpuBuffer chineseFestivals$moonBuffer;
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void initCustomMoon(TextureManager textureManager, AtlasManager atlasManager, RenderTarget renderTarget, CallbackInfo ci) {
+    private void initCustomMoon(TextureManager textureManager, AtlasManager atlasManager, CallbackInfo ci) {
         this.chineseFestivals$moonTexture = this.getTexture(textureManager, chineseFestivals$MOON_LOCATION);
         this.chineseFestivals$moonBuffer = chineseFestivals$buildCustomMoonPhases();
     }
@@ -98,13 +97,16 @@ public abstract class SkyRendererMixin {
             new Vector4f(1.0F, 1.0F, 1.0F, alpha)
         );
         renderPass.pushDebugGroup(() -> "ChineseFestivals moon");
-        renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.CELESTIAL));
+        renderPass.setPipeline(RenderSystem.getCompiledPipeline(
+            RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL)),
+            renderPass.activeSubpass()
+        ));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", transform);
         renderPass.setUniform(
             "Sampler0",
-            this.chineseFestivals$moonTexture.getTextureView(),
-            this.chineseFestivals$moonTexture.getSampler()
+            this.chineseFestivals$moonTexture.textureView(),
+            this.chineseFestivals$moonTexture.sampler()
         );
         renderPass.setVertexBuffer(0, this.chineseFestivals$moonBuffer.slice());
         renderPass.setIndexBuffer(this.quadIndices.getBuffer(6), this.quadIndices.type());
