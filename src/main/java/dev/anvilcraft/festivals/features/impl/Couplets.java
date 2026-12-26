@@ -16,10 +16,10 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 public class Couplets extends Feature {
-    private static final PaintingVariant COUPLET_LEFT = IFeature.registerPainting("couplet_left", 16, 32);
-    private static final PaintingVariant COUPLET_RIGHT = IFeature.registerPainting("couplet_right", 16, 32);
-    private static final PaintingVariant COUPLET_TOP = IFeature.registerPainting("couplet_top", 32, 16);
-    private static final PaintingVariant COUPLET_FU = IFeature.registerPainting("couplet_fu", 32, 32);
+    private static final PaintingVariant COUPLET_LEFT = IFeature.registerPainting("couplet_left", 1, 2);
+    private static final PaintingVariant COUPLET_RIGHT = IFeature.registerPainting("couplet_right", 1, 2);
+    private static final PaintingVariant COUPLET_TOP = IFeature.registerPainting("couplet_top", 2, 1);
+    private static final PaintingVariant COUPLET_FU = IFeature.registerPainting("couplet_fu", 2, 2);
 
     public Couplets(String id, IFestival... enableTimes) {
         super(id, Festivals.CHINESE_SPRING_FESTIVAL);

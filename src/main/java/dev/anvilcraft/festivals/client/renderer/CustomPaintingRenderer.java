@@ -3,71 +3,41 @@ package dev.anvilcraft.festivals.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.festivals.commands.DebugCommands;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.decoration.Painting;
 
 public class CustomPaintingRenderer {
     public static void render(
         PoseStack poseStack,
         VertexConsumer vertexConsumer,
-        Painting painting,
-        int i,
-        int j,
-        TextureAtlasSprite textureAtlasSprite,
+        int[] lightCoords,
+        int width,
+        int height,
+        TextureAtlasSprite frontSprite,
         Vertex vertex
     ) {
-        poseStack.pushPose();
-        poseStack.scale(1f / 16f, 1f / 16f, 1f / 16f);
         PoseStack.Pose pose = poseStack.last();
-        float f = (float) (-i) / 2.0F;
-        float g = (float) (-j) / 2.0F;
-        int w = i / 16;
-        int x = j / 16;
-        double d = 1.0 / (double) w;
-        double e = 1.0 / (double) x;
+        float f = (float) (-width) / 2.0F;
+        float g = (float) (-height) / 2.0F;
+        double d = 1.0 / (double) width;
+        double e = 1.0 / (double) height;
 
-        for (int y = 0; y < w; ++y) {
-            for (int z = 0; z < x; ++z) {
-                float aa = f + (float) ((y + 1) * 16);
-                float ab = f + (float) (y * 16);
-                float ac = g + (float) ((z + 1) * 16);
-                float ad = g + (float) (z * 16);
-                int ae = painting.getBlockX();
-                int af = Mth.floor(painting.getY() + (double) ((ac + ad) / 2.0F / 16.0F));
-                int ag = painting.getBlockZ();
-                Direction direction = painting.getDirection();
-                if (direction == Direction.NORTH) {
-                    ae = Mth.floor(painting.getX() + (double) ((aa + ab) / 2.0F / 16.0F));
-                }
-
-                if (direction == Direction.WEST) {
-                    ag = Mth.floor(painting.getZ() - (double) ((aa + ab) / 2.0F / 16.0F));
-                }
-
-                if (direction == Direction.SOUTH) {
-                    ae = Mth.floor(painting.getX() - (double) ((aa + ab) / 2.0F / 16.0F));
-                }
-
-                if (direction == Direction.EAST) {
-                    ag = Mth.floor(painting.getZ() + (double) ((aa + ab) / 2.0F / 16.0F));
-                }
-
-                int ah = LevelRenderer.getLightColor(painting.level(), new BlockPos(ae, af, ag));
-                float ai = textureAtlasSprite.getU((float) (d * (double) (w - y)));
-                float aj = textureAtlasSprite.getU((float) (d * (double) (w - (y + 1))));
-                float ak = textureAtlasSprite.getV((float) (e * (double) (x - z)));
-                float al = textureAtlasSprite.getV((float) (e * (double) (x - (z + 1))));
-                vertex.run(pose, vertexConsumer, aa, ad, aj, ak, DebugCommands.test, 0, 0, -1, ah);
-                vertex.run(pose, vertexConsumer, ab, ad, ai, ak, DebugCommands.test, 0, 0, -1, ah);
-                vertex.run(pose, vertexConsumer, ab, ac, ai, al, DebugCommands.test, 0, 0, -1, ah);
-                vertex.run(pose, vertexConsumer, aa, ac, aj, al, DebugCommands.test, 0, 0, -1, ah);
+        for (int x = 0; x < width; ++x) {
+            for (int y = 0; y < height; ++y) {
+                float x1 = f + (float) (x + 1);
+                float x0 = f + (float) x;
+                float y1 = g + (float) (y + 1);
+                float y0 = g + (float) y;
+                int light = lightCoords[x + y * width];
+                float u0 = frontSprite.getU((float) (d * (double) (width - x)));
+                float u1 = frontSprite.getU((float) (d * (double) (width - (x + 1))));
+                float v0 = frontSprite.getV((float) (e * (double) (height - y)));
+                float v1 = frontSprite.getV((float) (e * (double) (height - (y + 1))));
+                vertex.run(pose, vertexConsumer, x1, y0, u1, v0, DebugCommands.test, 0, 0, -1, light);
+                vertex.run(pose, vertexConsumer, x0, y0, u0, v0, DebugCommands.test, 0, 0, -1, light);
+                vertex.run(pose, vertexConsumer, x0, y1, u0, v1, DebugCommands.test, 0, 0, -1, light);
+                vertex.run(pose, vertexConsumer, x1, y1, u1, v1, DebugCommands.test, 0, 0, -1, light);
             }
         }
-        poseStack.popPose();
     }
 
     @FunctionalInterface

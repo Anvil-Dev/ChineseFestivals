@@ -2,7 +2,6 @@ package dev.anvilcraft.festivals.features;
 
 import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.festivals.*;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -19,8 +18,8 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 public interface IFeature {
-    Map<ResourceLocation, ModelResourceLocation> ITEM_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
-    Map<ResourceLocation, ModelResourceLocation> BLOCK_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
+    Map<ResourceLocation, ResourceLocation> ITEM_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
+    Map<ResourceLocation, ResourceLocation> BLOCK_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
     Map<ResourceLocation, Supplier<Item>> ITEM_REGISTER = new HashMap<>();
     Map<ResourceLocation, Supplier<PaintingVariant>> PAINTING_REGISTER = new HashMap<>();
 
@@ -29,11 +28,11 @@ public interface IFeature {
     boolean isNow();
 
     default void registerItemModel(ResourceLocation location) {
-        IFeature.ITEM_MODEL_REGISTER.put(location, ModelResourceLocation.standalone(location.withPrefix("item/")));
+        IFeature.ITEM_MODEL_REGISTER.put(location, location);
     }
 
     default void registerBlockModel(ResourceLocation location) {
-        IFeature.BLOCK_MODEL_REGISTER.put(location, ModelResourceLocation.standalone(location.withPrefix("block/")));
+        IFeature.BLOCK_MODEL_REGISTER.put(location, location.withPrefix("block/"));
     }
 
     default Map<Item, Supplier<ResourceLocation>> getItemReplace() {
@@ -82,9 +81,15 @@ public interface IFeature {
         return itemFactory;
     }
 
-    static PaintingVariant registerPainting(String id, int x, int y) {
+    static PaintingVariant registerPainting(String id, int widthBlocks, int heightBlocks) {
         ResourceLocation location = ChineseFestivals.of(id);
-        PaintingVariant variant = new PaintingVariant(x, y, location);
+        PaintingVariant variant = new PaintingVariant(
+            widthBlocks,
+            heightBlocks,
+            location,
+            Optional.of(Component.translatable("painting." + ChineseFestivals.MOD_ID + "." + id + ".title")),
+            Optional.of(Component.translatable("painting." + ChineseFestivals.MOD_ID + "." + id + ".author"))
+        );
         IFeature.PAINTING_REGISTER.put(location, () -> variant);
         return variant;
     }

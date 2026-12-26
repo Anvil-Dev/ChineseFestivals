@@ -54,7 +54,9 @@ public class DebugCommands {
         ArgumentBuilder<CommandSourceStack, LiteralArgumentBuilder<CommandSourceStack>> node = Commands.literal("set")
             .requires(commandSourceStack -> commandSourceStack.hasPermission(3));
         node.then(Commands.literal("none").executes(context -> {
+            IFestival oldFestival = ChineseFestivals.debugFestival;
             ChineseFestivals.debugFestival = null;
+            if (oldFestival != null) oldFestival.refresh();
             context.getSource().sendSuccess(() -> SUCCESS_MSG.apply("none"), false);
             return 0;
         }));

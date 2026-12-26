@@ -3,89 +3,78 @@ package dev.anvilcraft.festivals.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.vertex.PoseStack;
+import dev.anvilcraft.festivals.client.extension.IItemFrameRenderStateExtension;
 import dev.anvilcraft.festivals.features.Features;
 import dev.anvilcraft.festivals.features.IFeature;
 import dev.anvilcraft.festivals.features.impl.ThreeDFood;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Map;
 import java.util.function.Supplier;
 
 @Mixin(ItemFrameRenderer.class)
-abstract class ItemFrameRenderMixin {
-    @Shadow
-    @Final
-    private ItemRenderer itemRenderer;
-
+abstract class ItemFrameRenderMixin<T extends ItemFrame> {
     @Inject(
-        method = "getFrameModelResourceLoc",
-        at = @At("HEAD"),
-        cancellable = true
+        method = "extractRenderState(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;F)V",
+        at = @At("TAIL")
     )
-    private void getRenderModel(ItemFrame itemFrame, ItemStack itemStack, CallbackInfoReturnable<ModelResourceLocation> cir) {
+    private void extractFestivalState(T itemFrame, ItemFrameRenderState state, float partialTick, CallbackInfo ci) {
+        ItemStack itemStack = itemFrame.getItem();
+        ResourceLocation frameModel = null;
         for (Supplier<IFeature> featureSupplier : Features.FEATURES) {
             IFeature feature = featureSupplier.get();
             if (feature.isNow()) {
                 ResourceLocation resourceLocation = feature.getItemFrameReplace(itemFrame, itemStack);
-                ModelResourceLocation replace = IFeature.BLOCK_MODEL_REGISTER.get(resourceLocation);
-                if (replace != null) cir.setReturnValue(replace);
+                ResourceLocation replace = IFeature.BLOCK_MODEL_REGISTER.get(resourceLocation);
+                if (replace != null) {
+                    frameModel = replace;
+                }
             }
+        }
+        ((IItemFrameRenderStateExtension) state).chineseFestivals$setFrameModel(frameModel);
+        if (Features.PLATES.get().isNow() && itemFrame.getXRot() == -90.0F && itemStack.is(ThreeDFood.HAS_PLATE)) {
+            state.isInvisible = true;
         }
     }
 
     @WrapOperation(
-        method = "render(Lnet/minecraft/world/entity/decoration/ItemFrame;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+        method = "extractRenderState(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;F)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/Sheets;solidBlockSheet()Lnet/minecraft/client/renderer/RenderType;"
+            target = "Lnet/minecraft/client/renderer/item/ItemModelResolver;updateForNonLiving(Lnet/minecraft/client/renderer/item/ItemStackRenderState;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/world/entity/Entity;)V"
         )
     )
-    private RenderType frameToCutout(Operation<RenderType> original) {
-        return Sheets.cutoutBlockSheet();
-    }
-
-    @WrapOperation(
-        method = "render(Lnet/minecraft/world/entity/decoration/ItemFrame;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderStatic(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;IILcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/level/Level;I)V"
-        )
-    )
-    private <T extends ItemFrame> void render3DFood(
-        ItemRenderer instance,
-        ItemStack stack,
+    private void extract3DFood(
+        ItemModelResolver instance,
+        ItemStackRenderState renderState,
+        ItemStack itemStack,
         ItemDisplayContext displayContext,
-        int combinedLight,
-        int combinedOverlay,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        Level level,
-        int seed,
+        Entity entity,
         Operation<Void> original,
-        @Local(argsOnly = true) T itemFrame,
-        @Local ItemStack itemStack
+        @Local(argsOnly = true) T itemFrame
     ) {
-        if (!Features.PLATES.get().isNow() || itemFrame.getXRot() != -90.0 || itemStack.isEmpty()) {
-            original.call(instance, stack, displayContext, combinedLight, combinedOverlay, poseStack, bufferSource, level, seed);
+        if (!Features.PLATES.get().isNow() || itemFrame.getXRot() != -90.0F || itemStack.isEmpty()) {
+            original.call(instance, renderState, itemStack, displayContext, entity);
+            return;
         }
         for (Supplier<IFeature> featureSupplier : Features.FEATURES) {
             IFeature feature = featureSupplier.get();
@@ -96,32 +85,53 @@ abstract class ItemFrameRenderMixin {
                 Supplier<ResourceLocation> value = entry.getValue();
                 if (value == null) continue;
                 ResourceLocation resourceLocation = value.get();
-                ModelResourceLocation modelResourceLocation = IFeature.ITEM_MODEL_REGISTER.get(resourceLocation);
-                BakedModel bakedModel = this.itemRenderer.getItemModelShaper().getModelManager().getModel(modelResourceLocation);
-                this.itemRenderer.render(
-                    itemStack,
-                    ItemDisplayContext.FIXED,
-                    false,
-                    poseStack,
-                    bufferSource,
-                    combinedLight,
-                    combinedOverlay,
-                    bakedModel
-                );
-                return;
+                ResourceLocation modelLocation = IFeature.ITEM_MODEL_REGISTER.get(resourceLocation);
+                if (modelLocation != null) {
+                    ItemStack displayStack = itemStack.copy();
+                    displayStack.set(DataComponents.ITEM_MODEL, modelLocation);
+                    original.call(instance, renderState, displayStack, ItemDisplayContext.FIXED, entity);
+                    return;
+                }
             }
         }
-        original.call(instance, stack, displayContext, combinedLight, combinedOverlay, poseStack, bufferSource, level, seed);
+        original.call(instance, renderState, itemStack, displayContext, entity);
     }
 
     @WrapOperation(
-        method = "render(Lnet/minecraft/world/entity/decoration/ItemFrame;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/decoration/ItemFrame;isInvisible()Z")
+        method = "render(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/RenderType;entitySolidZOffsetForward(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;"
+        )
     )
-    private boolean noRenderPlates(ItemFrame instance, Operation<Boolean> original) {
-        if (Features.PLATES.get().isNow() && instance.getXRot() == -90.0 && instance.getItem().is(ThreeDFood.HAS_PLATE)) {
-            return true;
+    private RenderType frameToCutout(
+        ResourceLocation location,
+        Operation<RenderType> original,
+        @Local(argsOnly = true) ItemFrameRenderState state
+    ) {
+        if (((IItemFrameRenderStateExtension) state).chineseFestivals$getFrameModel() != null) {
+            return Sheets.cutoutBlockSheet();
         }
-        return original.call(instance);
+        return original.call(location);
+    }
+
+    @WrapOperation(
+        method = "render(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/resources/model/ModelManager;getModel(Lnet/minecraft/client/resources/model/ModelResourceLocation;)Lnet/minecraft/client/resources/model/BakedModel;"
+        )
+    )
+    private BakedModel replaceFrameModel(
+        ModelManager instance,
+        ModelResourceLocation modelLocation,
+        Operation<BakedModel> original,
+        @Local(argsOnly = true) ItemFrameRenderState state
+    ) {
+        ResourceLocation customModel = ((IItemFrameRenderStateExtension) state).chineseFestivals$getFrameModel();
+        if (customModel != null) {
+            return instance.getStandaloneModel(customModel);
+        }
+        return original.call(instance, modelLocation);
     }
 }

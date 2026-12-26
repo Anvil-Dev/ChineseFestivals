@@ -6,10 +6,7 @@ import dev.anvilcraft.festivals.features.Features;
 import dev.anvilcraft.festivals.features.IFeature;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,7 +17,6 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
 import java.io.File;
@@ -28,7 +24,6 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -102,21 +97,12 @@ public class ChineseFestivals {
         public @Nullable Path configPath = new File(".").toPath().resolve("config");
     }
 
-    @EventBusSubscriber(modid = ChineseFestivals.MOD_ID)
+    @EventBusSubscriber(modid = ChineseFestivals.MOD_ID, value = Dist.CLIENT)
     public static class ModEvents {
         @SubscribeEvent
-        public static void register(RegisterEvent event) {
-            for (Map.Entry<ResourceLocation, Supplier<PaintingVariant>> entry : IFeature.PAINTING_REGISTER.entrySet()) {
-                event.register(Registries.PAINTING_VARIANT, entry.getKey(), entry.getValue());
-            }
-        }
-
-        @SubscribeEvent
         public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
-            for (ModelResourceLocation location : IFeature.ITEM_MODEL_REGISTER.values()) {
-                event.register(location);
-            }
-            for (ModelResourceLocation location : IFeature.BLOCK_MODEL_REGISTER.values()) {
+            Features.FEATURES.forEach(Supplier::get);
+            for (ResourceLocation location : IFeature.BLOCK_MODEL_REGISTER.values()) {
                 event.register(location);
             }
         }

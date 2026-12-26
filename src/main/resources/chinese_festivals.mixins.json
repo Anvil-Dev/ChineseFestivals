@@ -6,20 +6,23 @@
   "mixins": [
   ],
   "client": [
+    "AbstractBoatRendererMixin",
     "BlockMixin",
-    "CampfireBlockMixin",
-    "ItemFrameMixin",
-    "LanguageMixin",
     "BlockModelShaperMixin",
     "BoatRendererMixin",
+    "CampfireBlockMixin",
     "CampfireRendererMixin",
     "FireworkParticles$StarterAccessor",
     "FireworkParticles$StarterMixin",
+    "ItemFrameMixin",
     "ItemFrameRenderMixin",
+    "ItemFrameRenderStateMixin",
+    "ItemModelResolverMixin",
+    "LanguageMixin",
     "LayerDefinitionsMixin",
     "LevelRendererMixin",
     "PaintingRendererMixin",
-    "RegistryAwareItemModelShaperMixin"
+    "SkyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

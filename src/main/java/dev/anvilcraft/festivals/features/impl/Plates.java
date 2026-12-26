@@ -4,6 +4,7 @@ import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.features.Feature;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
@@ -26,7 +27,7 @@ public class Plates extends Feature {
 
     @Override
     public @Nullable ResourceLocation getItemFrameReplace(ItemFrame itemFrame, ItemStack innerItem) {
-        if (itemFrame.getXRot() == -90.0 && innerItem.getItem().getFoodProperties(innerItem, null) != null) {
+        if (itemFrame.getXRot() == -90.0 && innerItem.has(DataComponents.FOOD)) {
             return itemFrame instanceof GlowItemFrame ? ChineseFestivals.of("plate") : ChineseFestivals.of("plate_dark");
         }
         return null;
@@ -35,7 +36,7 @@ public class Plates extends Feature {
     @Override
     public @Nullable Component getItemFrameTypeReplace(ItemFrame itemFrame) {
         ItemStack item = itemFrame.getItem();
-        if (itemFrame.getXRot() == -90.0 && item.getItem().getFoodProperties(item, null) != null) {
+        if (itemFrame.getXRot() == -90.0 && item.has(DataComponents.FOOD)) {
             return Component.translatable("entity.chinese_festivals.plate" + (itemFrame instanceof GlowItemFrame ? "" : "_dark"));
         }
         return null;

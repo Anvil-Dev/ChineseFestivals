@@ -24,6 +24,15 @@ public class LoongBoat extends Feature {
     public Map<String, Supplier<String>> getTranslationReplace() {
         Map<String, Supplier<String>> map = Collections.synchronizedMap(new HashMap<>());
         map.put("entity.minecraft.boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.oak_boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.spruce_boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.birch_boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.jungle_boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.acacia_boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.cherry_boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.dark_oak_boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.pale_oak_boat", () -> "entity.chinese_festivals.loong_boat");
+        map.put("entity.minecraft.mangrove_boat", () -> "entity.chinese_festivals.loong_boat");
         return map;
     }
 }
