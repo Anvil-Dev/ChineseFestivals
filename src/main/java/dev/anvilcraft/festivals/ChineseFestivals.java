@@ -86,7 +86,7 @@ public class ChineseFestivals {
         }
         if (Festivals.hasChanged) {
             Festivals.hasChanged = false;
-            minecraft.levelRenderer.allChanged();
+            minecraft.levelExtractor.allChanged();
         }
     }
 
