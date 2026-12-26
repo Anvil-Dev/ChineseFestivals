@@ -1,42 +1,42 @@
 package dev.anvilcraft.festivals.features;
 
 import dev.anvilcraft.festivals.ChineseFestivals;
-import dev.anvilcraft.festivals.festivals.*;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import dev.anvilcraft.festivals.festivals.ItemFactory;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface IFeature {
-    Map<ResourceLocation, ModelResourceLocation> ITEM_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
-    Map<ResourceLocation, ModelResourceLocation> BLOCK_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
-    Map<ResourceLocation, Supplier<Item>> ITEM_REGISTER = new HashMap<>();
-    Map<ResourceLocation, Supplier<PaintingVariant>> PAINTING_REGISTER = new HashMap<>();
+    Set<Identifier> ITEM_MODEL_REGISTER = Collections.synchronizedSet(new HashSet<>());
+    Map<Identifier, StandaloneModelKey<BlockStateModel>> BLOCK_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
+    Map<Identifier, Supplier<Item>> ITEM_REGISTER = new HashMap<>();
 
     String getId();
 
     boolean isNow();
 
-    default void registerItemModel(ResourceLocation location) {
-        IFeature.ITEM_MODEL_REGISTER.put(location, ModelResourceLocation.standalone(location.withPrefix("item/")));
+    default void registerItemModel(Identifier location) {
+        IFeature.ITEM_MODEL_REGISTER.add(location);
     }
 
-    default void registerBlockModel(ResourceLocation location) {
-        IFeature.BLOCK_MODEL_REGISTER.put(location, ModelResourceLocation.standalone(location.withPrefix("block/")));
+    default void registerBlockModel(Identifier location) {
+        IFeature.BLOCK_MODEL_REGISTER.computeIfAbsent(location, loc -> new StandaloneModelKey<>(loc::toString));
     }
 
-    default Map<Item, Supplier<ResourceLocation>> getItemReplace() {
+    default Map<Item, Supplier<Identifier>> getItemReplace() {
         return Collections.emptyMap();
     }
 
@@ -44,11 +44,11 @@ public interface IFeature {
         return Collections.emptyMap();
     }
 
-    default Map<Item, Supplier<ResourceLocation>> get3DFoodReplace() {
+    default Map<Item, Supplier<Identifier>> get3DFoodReplace() {
         return Collections.emptyMap();
     }
 
-    default @Nullable ResourceLocation getBlockReplace(BlockState blockState) {
+    default @Nullable Identifier getBlockReplace(BlockState blockState) {
         return null;
     }
 
@@ -60,7 +60,7 @@ public interface IFeature {
         return null;
     }
 
-    default @Nullable ResourceLocation getItemFrameReplace(ItemFrame itemFrame, ItemStack innerItem) {
+    default @Nullable Identifier getItemFrameReplace(ItemFrame itemFrame, ItemStack innerItem) {
         return null;
     }
 
@@ -82,11 +82,15 @@ public interface IFeature {
         return itemFactory;
     }
 
-    static PaintingVariant registerPainting(String id, int x, int y) {
-        ResourceLocation location = ChineseFestivals.of(id);
-        PaintingVariant variant = new PaintingVariant(x, y, location);
-        IFeature.PAINTING_REGISTER.put(location, () -> variant);
-        return variant;
+    static PaintingVariant registerPainting(String id, int widthBlocks, int heightBlocks) {
+        Identifier location = ChineseFestivals.of(id);
+        return new PaintingVariant(
+            widthBlocks,
+            heightBlocks,
+            location,
+            Optional.of(Component.translatable("painting." + ChineseFestivals.MOD_ID + "." + id + ".title")),
+            Optional.of(Component.translatable("painting." + ChineseFestivals.MOD_ID + "." + id + ".author"))
+        );
     }
 
     static <T> @Nullable T execute(Function<IFeature, T> supplier) {

@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.140'
+    id 'net.neoforged.moddev' version '2.0.152'
     alias libs.plugins.lombok
 }
 
@@ -37,15 +37,10 @@ base {
     archivesName = "${project.name}-${project.minecraft_version}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 
 
     runs {
@@ -67,7 +62,7 @@ neoForge {
         }
 
         data {
-            data()
+            clientData()
 
 
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
@@ -93,7 +88,6 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 dependencies {
     implementation libs.lunar
     jarJar libs.lunar
-    additionalRuntimeClasspath libs.lunar
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -101,7 +95,6 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
                              minecraft_version_range: minecraft_version_range,
                              neo_version            : neo_version,
                              neo_version_range      : neo_version_range,
-                             loader_version_range   : loader_version_range,
                              mod_id                 : mod_id,
                              mod_name               : mod_name,
                              mod_license            : mod_license,
@@ -132,7 +125,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             groupId = project.group
-            artifactId = project.archivesBaseName
+            artifactId = base.archivesName.get()
             version = project.version
 
             from components.java
@@ -172,5 +165,5 @@ idea {
 }
 
 lombok {
-    version = "1.18.34"
+    version = "1.18.44"
 }

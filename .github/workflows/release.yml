@@ -72,9 +72,9 @@ jobs:
         with:
           name: "${{ steps.properties.outputs.mod_name }} v${{ steps.version.outputs.version }}"
           version: ${{ steps.version.outputs.version }}
-          game-versions: 1.21.1
+          game-versions: 26.1.2
           version-type: ${{ env.VERSION_TYPE }}
-          java: 21
+          java: 25
           fail-mode: skip
           changelog: ${{ github.event.release.body }}
 

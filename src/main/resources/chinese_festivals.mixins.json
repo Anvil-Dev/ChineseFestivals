@@ -2,24 +2,25 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.anvilcraft.festivals.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
   ],
   "client": [
+    "AbstractBoatRendererMixin",
     "BlockMixin",
-    "CampfireBlockMixin",
-    "ItemFrameMixin",
-    "LanguageMixin",
-    "BlockModelShaperMixin",
+    "BlockStateModelSetMixin",
     "BoatRendererMixin",
+    "CampfireBlockMixin",
     "CampfireRendererMixin",
-    "FireworkParticles$StarterAccessor",
+    "CampfireRenderStateMixin",
     "FireworkParticles$StarterMixin",
+    "ItemFrameMixin",
     "ItemFrameRenderMixin",
-    "LayerDefinitionsMixin",
-    "LevelRendererMixin",
+    "ItemFrameRenderStateMixin",
+    "ItemModelResolverMixin",
+    "LanguageMixin",
     "PaintingRendererMixin",
-    "RegistryAwareItemModelShaperMixin"
+    "SkyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

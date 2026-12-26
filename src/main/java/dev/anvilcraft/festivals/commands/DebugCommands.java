@@ -52,9 +52,10 @@ public class DebugCommands {
 
     public static ArgumentBuilder<CommandSourceStack, LiteralArgumentBuilder<CommandSourceStack>> genCommands() {
         ArgumentBuilder<CommandSourceStack, LiteralArgumentBuilder<CommandSourceStack>> node = Commands.literal("set")
-            .requires(commandSourceStack -> commandSourceStack.hasPermission(3));
+            .requires(Commands.hasPermission(Commands.LEVEL_ADMINS));
         node.then(Commands.literal("none").executes(context -> {
             ChineseFestivals.debugFestival = null;
+            Festivals.refresh();
             context.getSource().sendSuccess(() -> SUCCESS_MSG.apply("none"), false);
             return 0;
         }));

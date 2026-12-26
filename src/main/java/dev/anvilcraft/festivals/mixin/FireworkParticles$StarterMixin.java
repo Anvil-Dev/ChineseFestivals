@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(FireworkParticles.Starter.class)
 public abstract class FireworkParticles$StarterMixin extends Particle {
     @Shadow
-    public abstract void createParticle(
+    protected abstract void createParticle(
         double x,
         double y,
         double z,
@@ -50,9 +50,10 @@ public abstract class FireworkParticles$StarterMixin extends Particle {
         boolean isCreeper,
         Operation<Void> original
     ) {
-        double[][] particles = IFeature.execute(IFeature::getFireworkParticle);
+        double[][] particles = isCreeper ? IFeature.execute(IFeature::getFireworkParticle) : null;
         if (particles == null) {
-            ((FireworkParticles$StarterAccessor) instance).invokeCreateParticleShape(
+            original.call(
+                instance,
                 speed,
                 oldParticles,
                 colors,

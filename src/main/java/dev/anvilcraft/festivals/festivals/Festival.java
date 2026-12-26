@@ -1,7 +1,6 @@
 package dev.anvilcraft.festivals.festivals;
 
 import dev.anvilcraft.festivals.ChineseFestivals;
-import lombok.Getter;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -10,15 +9,27 @@ import java.util.function.Supplier;
 
 public class Festival implements IFestival {
     protected final String id;
-    @Getter
     protected final int startMonth;
-    @Getter
     protected final int startDay;
-    @Getter
     protected final int endMonth;
-    @Getter
     protected final int endDay;
     protected boolean flag = false;
+
+    public int getStartMonth() {
+        return this.startMonth;
+    }
+
+    public int getStartDay() {
+        return this.startDay;
+    }
+
+    public int getEndMonth() {
+        return this.endMonth;
+    }
+
+    public int getEndDay() {
+        return this.endDay;
+    }
 
     public Festival(String id, int month, int day) {
         this(id, month, day, month, day);

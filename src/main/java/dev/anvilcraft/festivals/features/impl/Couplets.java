@@ -1,25 +1,26 @@
 package dev.anvilcraft.festivals.features.impl;
 
+import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.features.Feature;
 import dev.anvilcraft.festivals.features.IFeature;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
-import net.minecraft.world.entity.decoration.PaintingVariants;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
+import net.minecraft.world.entity.decoration.painting.PaintingVariants;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class Couplets extends Feature {
-    private static final PaintingVariant COUPLET_LEFT = IFeature.registerPainting("couplet_left", 16, 32);
-    private static final PaintingVariant COUPLET_RIGHT = IFeature.registerPainting("couplet_right", 16, 32);
-    private static final PaintingVariant COUPLET_TOP = IFeature.registerPainting("couplet_top", 32, 16);
-    private static final PaintingVariant COUPLET_FU = IFeature.registerPainting("couplet_fu", 32, 32);
+    private static final PaintingVariant COUPLET_LEFT = IFeature.registerPainting("couplet_left", 1, 2);
+    private static final PaintingVariant COUPLET_RIGHT = IFeature.registerPainting("couplet_right", 1, 2);
+    private static final PaintingVariant COUPLET_TOP = IFeature.registerPainting("couplet_top", 2, 1);
+    private static final PaintingVariant COUPLET_FU = IFeature.registerPainting("couplet_fu", 2, 2);
 
     public Couplets(String id, IFestival... enableTimes) {
         super(id, Festivals.CHINESE_SPRING_FESTIVAL);
@@ -29,9 +30,13 @@ public class Couplets extends Feature {
         }
     }
 
+    public static boolean isCouplet(@Nullable PaintingVariant variant) {
+        return variant != null && ChineseFestivals.MOD_ID.equals(variant.assetId().getNamespace());
+    }
+
     @Override
     public @Nullable PaintingVariant getPaintingReplace(Painting painting) {
-        ResourceLocation location = painting.getVariant().unwrapKey().orElse(PaintingVariants.KEBAB).location();
+        Identifier location = painting.getVariant().unwrapKey().orElse(PaintingVariants.KEBAB).identifier();
         if ("minecraft".equals(location.getNamespace())) {
             switch (location.getPath()) {
                 case "graham":

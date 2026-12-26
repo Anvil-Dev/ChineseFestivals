@@ -3,7 +3,7 @@ package dev.anvilcraft.festivals.festivals;
 import net.minecraft.world.item.Item;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ItemFactory<T extends Item> implements Supplier<T> {
     public @Nullable T item = null;

@@ -4,7 +4,7 @@ import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.features.Feature;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -25,8 +25,8 @@ public class FlowerCake extends Feature {
     }
 
     @Override
-    public Map<Item, Supplier<ResourceLocation>> getItemReplace() {
-        Map<Item, Supplier<ResourceLocation>> map = Collections.synchronizedMap(new HashMap<>());
+    public Map<Item, Supplier<Identifier>> getItemReplace() {
+        Map<Item, Supplier<Identifier>> map = Collections.synchronizedMap(new HashMap<>());
         map.put(Items.COOKIE, () -> ChineseFestivals.of("flower_cake"));
         return map;
     }

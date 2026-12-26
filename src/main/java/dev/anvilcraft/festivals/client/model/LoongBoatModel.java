@@ -1,11 +1,7 @@
 package dev.anvilcraft.festivals.client.model;
 
-import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.festivals.ChineseFestivals;
-import net.minecraft.client.model.ListModel;
-import net.minecraft.client.model.WaterPatchModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -14,62 +10,27 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.BoatRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.vehicle.Boat;
 
-public class LoongBoatModel extends ListModel<Boat> implements WaterPatchModel {
+public class LoongBoatModel extends EntityModel<BoatRenderState> {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ChineseFestivals.of("loong_boat"), "main");
-    private static final String BOTTOM = "bottom";
-    private static final String BACK = "back";
-    private static final String FRONT = "front";
-    private static final String RIGHT = "right";
-    private static final String LEFT = "left";
-    private final ModelPart front;
-    private final ModelPart back;
-    private final ModelPart left;
-    private final ModelPart right;
-    private final ModelPart bottom;
-    private final ModelPart waterPatch;
+    public static final ModelLayerLocation WATER_PATCH_LAYER_LOCATION = new ModelLayerLocation(ChineseFestivals.of("loong_boat"), "water_patch");
     private final ModelPart paddleLeft;
     private final ModelPart paddleLeft2;
     private final ModelPart paddleLeft3;
     private final ModelPart paddleRight;
     private final ModelPart paddleRight2;
     private final ModelPart paddleRight3;
-    private final ImmutableList<ModelPart> parts;
 
     public LoongBoatModel(ModelPart root) {
-        this.front = root.getChild("front");
-        this.back = root.getChild("back");
-        this.left = root.getChild("left");
-        this.right = root.getChild("right");
-        this.bottom = root.getChild("bottom");
-        this.waterPatch = root.getChild("bottom_no_water");
+        super(root);
         this.paddleLeft = root.getChild("paddle_left");
         this.paddleLeft2 = root.getChild("paddle_left2");
         this.paddleLeft3 = root.getChild("paddle_left3");
         this.paddleRight = root.getChild("paddle_right");
         this.paddleRight2 = root.getChild("paddle_right2");
         this.paddleRight3 = root.getChild("paddle_right3");
-        this.parts = this.createPartsBuilder(root).build();
-    }
-
-    protected ImmutableList.Builder<ModelPart> createPartsBuilder(ModelPart modelPart) {
-        ImmutableList.Builder<ModelPart> builder = new ImmutableList.Builder<>();
-        builder.add(
-            modelPart.getChild(BOTTOM),
-            modelPart.getChild(BACK),
-            modelPart.getChild(FRONT),
-            modelPart.getChild(RIGHT),
-            modelPart.getChild(LEFT),
-            this.paddleLeft,
-            this.paddleLeft2,
-            this.paddleLeft3,
-            this.paddleRight,
-            this.paddleRight2,
-            this.paddleRight3
-        );
-        return builder;
     }
 
     public static LayerDefinition createBodyModel() {
@@ -215,11 +176,6 @@ public class LoongBoatModel extends ListModel<Boat> implements WaterPatchModel {
             PartPose.offsetAndRotation(1.0F, 21.0F, 0.0F, 0.0F, 1.5708F, -1.5708F)
         );
         partdefinition.addOrReplaceChild(
-            "bottom_no_water",
-            CubeListBuilder.create().texOffs(0, 106).addBox(-18.0F, -8.0F, -3.0F, 37.0F, 16.0F, 6.0F, new CubeDeformation(0.0F)),
-            PartPose.offsetAndRotation(0.0F, 18.0F, 0.0F, 0.0F, 1.5708F, -1.5708F)
-        );
-        partdefinition.addOrReplaceChild(
             "paddle_left",
             CubeListBuilder.create().texOffs(0, 64).addBox(-1.0F, 0.0F, -5.0F, 2.0F, 2.0F, 18.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 64).addBox(-1.001F, -3.0F, 8.0F, 1.0F, 6.0F, 7.0F, new CubeDeformation(0.0F)),
@@ -286,50 +242,36 @@ public class LoongBoatModel extends ListModel<Boat> implements WaterPatchModel {
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    @Override
-    public void setupAnim(Boat boat, float f, float g, float h, float i, float j) {
-        LoongBoatModel.animatePaddle(boat, 0, this.paddleLeft, f);
-        LoongBoatModel.animatePaddle(boat, 0, this.paddleLeft2, f);
-        LoongBoatModel.animatePaddle(boat, 0, this.paddleLeft3, f);
-        LoongBoatModel.animatePaddle(boat, 1, this.paddleRight, f);
-        LoongBoatModel.animatePaddle(boat, 1, this.paddleRight2, f);
-        LoongBoatModel.animatePaddle(boat, 1, this.paddleRight3, f);
+    public static LayerDefinition createWaterPatch() {
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        partdefinition.addOrReplaceChild(
+            "bottom_no_water",
+            CubeListBuilder.create().texOffs(0, 106).addBox(-18.0F, -8.0F, -3.0F, 37.0F, 16.0F, 6.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 18.0F, 0.0F, 0.0F, 1.5708F, -1.5708F)
+        );
+        return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    private static void animatePaddle(Boat boat, int i, ModelPart modelPart, float f) {
-        float g = -boat.getRowingTime(i, f);
+    @Override
+    public void setupAnim(BoatRenderState state) {
+        super.setupAnim(state);
+        LoongBoatModel.animatePaddle(state.rowingTimeLeft, 0, this.paddleLeft);
+        LoongBoatModel.animatePaddle(state.rowingTimeLeft, 0, this.paddleLeft2);
+        LoongBoatModel.animatePaddle(state.rowingTimeLeft, 0, this.paddleLeft3);
+        LoongBoatModel.animatePaddle(state.rowingTimeRight, 1, this.paddleRight);
+        LoongBoatModel.animatePaddle(state.rowingTimeRight, 1, this.paddleRight2);
+        LoongBoatModel.animatePaddle(state.rowingTimeRight, 1, this.paddleRight3);
+    }
+
+    private static void animatePaddle(float rowingTime, int side, ModelPart modelPart) {
+        float g = -rowingTime;
         modelPart.xRot = Mth.clampedLerp(-1.0471976f, -0.2617994f, (Mth.sin(g) + 1.0f) / 2.0f) + 1.0f;
         modelPart.yRot = Mth.clampedLerp(-0.7853982f, 0.7853982f, (Mth.sin(g + 1.0f) + 1.0f) / 2.0f) + 1.0f;
-        if (i != 1) {
+        if (side != 1) {
             modelPart.xRot = (float) Math.PI - modelPart.xRot;
         } else {
             modelPart.yRot = (float) Math.PI - modelPart.yRot;
         }
-    }
-
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        front.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        back.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        left.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        right.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        bottom.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        waterPatch.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleLeft.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleLeft2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleLeft3.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleRight.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleRight2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-        paddleRight3.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
-
-    @Override
-    public Iterable<ModelPart> parts() {
-        return this.parts;
-    }
-
-    @Override
-    public ModelPart waterPatch() {
-        return this.waterPatch;
     }
 }

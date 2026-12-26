@@ -1,90 +1,87 @@
 package dev.anvilcraft.festivals.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.datafixers.util.Pair;
-import com.mojang.math.Axis;
 import dev.anvilcraft.festivals.ChineseFestivals;
+import dev.anvilcraft.festivals.client.ext.BoatRendererExt;
 import dev.anvilcraft.festivals.client.model.LoongBoatModel;
 import dev.anvilcraft.festivals.features.Features;
-import net.minecraft.client.model.ListModel;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.vehicle.Boat;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.client.renderer.entity.state.BoatRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Unit;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 @Mixin(BoatRenderer.class)
-abstract class BoatRendererMixin {
+abstract class BoatRendererMixin implements BoatRendererExt {
     @Unique
-    private static final String DEFAULT_LAYER = "main";
-    @Unique
-    private static @Nullable ListModel<Boat> chineseFestivals$model = null;
-    @Unique
-    private boolean chineseFestivals$hasChest = false;
+    private static final Identifier chineseFestivals$LOONG_BOAT_TEXTURE = ChineseFestivals.of("textures/entity/loong_boat.png");
 
-    @Inject(
-        method = "<init>",
-        at = @At("RETURN")
-    )
-    private void init(EntityRendererProvider.@NotNull Context context, boolean bl, CallbackInfo ci) {
-        ModelLayerLocation modelLayerLocation = LoongBoatModel.LAYER_LOCATION;
-        ModelPart modelPart = context.bakeLayer(modelLayerLocation);
-        BoatRendererMixin.chineseFestivals$model = new LoongBoatModel(modelPart);
-        this.chineseFestivals$hasChest = bl;
-    }
+    @Unique
+    private @Nullable EntityModel<BoatRenderState> chineseFestivals$loongModel;
 
-    @WrapOperation(
-        method = "render(Lnet/minecraft/world/entity/vehicle/Boat;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/entity/BoatRenderer;getModelWithLocation(Lnet/minecraft/world/entity/vehicle/Boat;)Lcom/mojang/datafixers/util/Pair;"
-        ),
-        remap = false
-    )
-    private Pair<ResourceLocation, ListModel<Boat>> get(
-        BoatRenderer instance,
-        Boat boat,
-        Operation<Pair<ResourceLocation, ListModel<Boat>>> original
-    ) {
-        if (
-            !this.chineseFestivals$hasChest
-            && boat.getVariant() instanceof Boat.Type type
-            && type != Boat.Type.BAMBOO
-            && Features.LOONG_BOAT.get().isNow()
-        ) {
-            return new Pair<>(ChineseFestivals.of("textures/entity/loong_boat.png"), BoatRendererMixin.chineseFestivals$model);
+    @Unique
+    private Model.@Nullable Simple chineseFestivals$loongWaterPatch;
+
+    @Unique
+    private boolean chineseFestivals$hasChest;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void init(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation, CallbackInfo ci) {
+        this.chineseFestivals$hasChest = modelLayerLocation.model().getPath().contains("chest");
+        if (!this.chineseFestivals$hasChest) {
+            this.chineseFestivals$loongModel = new LoongBoatModel(context.bakeLayer(LoongBoatModel.LAYER_LOCATION));
+            this.chineseFestivals$loongWaterPatch = new Model.Simple(
+                context.bakeLayer(LoongBoatModel.WATER_PATCH_LAYER_LOCATION),
+                id -> RenderTypes.waterMask()
+            );
         }
-        return original.call(instance, boat);
     }
 
-    @Inject(
-        method = "render(Lnet/minecraft/world/entity/vehicle/Boat;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V")
-    )
-    private void render(
-        Boat boat,
-        float f,
-        float g,
+    @Override
+    public boolean chineseFestivals$isLoongBoatActive() {
+        return !this.chineseFestivals$hasChest && this.chineseFestivals$loongModel != null && Features.LOONG_BOAT.get().isNow();
+    }
+
+    @Override
+    public @Nullable EntityModel<BoatRenderState> chineseFestivals$getLoongModel() {
+        return this.chineseFestivals$loongModel;
+    }
+
+    @Inject(method = "submitTypeAdditions", at = @At("HEAD"), cancellable = true)
+    private void submitLoongWaterPatch(
+        BoatRenderState state,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
+        SubmitNodeCollector collector,
+        int lightCoords,
         CallbackInfo ci
     ) {
-        if (!this.chineseFestivals$hasChest && boat.getVariant() != Boat.Type.BAMBOO && Features.LOONG_BOAT.get().isNow()) {
-            poseStack.translate(0.0, 1.0, 0.0);
-            poseStack.rotateAround(Axis.YP.rotationDegrees(90), 0.0f, 0.0f, 0.0f);
+        if (this.chineseFestivals$isLoongBoatActive()) {
+            if (!state.isUnderWater && this.chineseFestivals$loongWaterPatch != null) {
+                collector.submitModel(
+                    this.chineseFestivals$loongWaterPatch,
+                    Unit.INSTANCE,
+                    poseStack,
+                    chineseFestivals$LOONG_BOAT_TEXTURE,
+                    lightCoords,
+                    OverlayTexture.NO_OVERLAY,
+                    state.outlineColor,
+                    null
+                );
+            }
+            ci.cancel();
         }
     }
 }
