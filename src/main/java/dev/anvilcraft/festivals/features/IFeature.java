@@ -2,6 +2,7 @@ package dev.anvilcraft.festivals.features;
 
 import dev.anvilcraft.festivals.ChineseFestivals;
 import dev.anvilcraft.festivals.festivals.*;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -11,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
 import java.util.*;
 import java.util.function.Function;
@@ -19,7 +21,8 @@ import javax.annotation.Nullable;
 
 public interface IFeature {
     Map<ResourceLocation, ResourceLocation> ITEM_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
-    Map<ResourceLocation, ResourceLocation> BLOCK_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
+    Map<ResourceLocation, ResourceLocation> BLOCK_MODEL_LOCATIONS = Collections.synchronizedMap(new HashMap<>());
+    Map<ResourceLocation, StandaloneModelKey<BlockStateModel>> BLOCK_MODEL_REGISTER = Collections.synchronizedMap(new HashMap<>());
     Map<ResourceLocation, Supplier<Item>> ITEM_REGISTER = new HashMap<>();
     Map<ResourceLocation, Supplier<PaintingVariant>> PAINTING_REGISTER = new HashMap<>();
 
@@ -32,7 +35,9 @@ public interface IFeature {
     }
 
     default void registerBlockModel(ResourceLocation location) {
-        IFeature.BLOCK_MODEL_REGISTER.put(location, location.withPrefix("block/"));
+        ResourceLocation modelId = location.withPrefix("block/");
+        IFeature.BLOCK_MODEL_LOCATIONS.put(location, modelId);
+        IFeature.BLOCK_MODEL_REGISTER.putIfAbsent(location, new StandaloneModelKey<>(modelId::toString));
     }
 
     default Map<Item, Supplier<ResourceLocation>> getItemReplace() {

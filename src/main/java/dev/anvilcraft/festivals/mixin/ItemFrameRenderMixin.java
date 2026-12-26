@@ -9,13 +9,12 @@ import dev.anvilcraft.festivals.features.IFeature;
 import dev.anvilcraft.festivals.features.impl.ThreeDFood;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -23,6 +22,8 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -39,12 +40,12 @@ abstract class ItemFrameRenderMixin<T extends ItemFrame> {
     )
     private void extractFestivalState(T itemFrame, ItemFrameRenderState state, float partialTick, CallbackInfo ci) {
         ItemStack itemStack = itemFrame.getItem();
-        ResourceLocation frameModel = null;
+        StandaloneModelKey<BlockStateModel> frameModel = null;
         for (Supplier<IFeature> featureSupplier : Features.FEATURES) {
             IFeature feature = featureSupplier.get();
             if (feature.isNow()) {
                 ResourceLocation resourceLocation = feature.getItemFrameReplace(itemFrame, itemStack);
-                ResourceLocation replace = IFeature.BLOCK_MODEL_REGISTER.get(resourceLocation);
+                StandaloneModelKey<BlockStateModel> replace = IFeature.BLOCK_MODEL_REGISTER.get(resourceLocation);
                 if (replace != null) {
                     frameModel = replace;
                 }
@@ -119,19 +120,22 @@ abstract class ItemFrameRenderMixin<T extends ItemFrame> {
         method = "render(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/resources/model/ModelManager;getModel(Lnet/minecraft/client/resources/model/ModelResourceLocation;)Lnet/minecraft/client/resources/model/BakedModel;"
+            target = "Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;getBlockModel(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/client/renderer/block/model/BlockStateModel;"
         )
     )
-    private BakedModel replaceFrameModel(
-        ModelManager instance,
-        ModelResourceLocation modelLocation,
-        Operation<BakedModel> original,
+    private BlockStateModel replaceFrameModel(
+        BlockRenderDispatcher instance,
+        BlockState blockState,
+        Operation<BlockStateModel> original,
         @Local(argsOnly = true) ItemFrameRenderState state
     ) {
-        ResourceLocation customModel = ((IItemFrameRenderStateExtension) state).chineseFestivals$getFrameModel();
+        StandaloneModelKey<BlockStateModel> customModel = ((IItemFrameRenderStateExtension) state).chineseFestivals$getFrameModel();
         if (customModel != null) {
-            return instance.getStandaloneModel(customModel);
+            BlockStateModel model = instance.getBlockModelShaper().getModelManager().getStandaloneModel(customModel);
+            if (model != null) {
+                return model;
+            }
         }
-        return original.call(instance, modelLocation);
+        return original.call(instance, blockState);
     }
 }

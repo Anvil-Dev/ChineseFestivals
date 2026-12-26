@@ -1,12 +1,13 @@
 package dev.anvilcraft.festivals.client.extension;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
 import javax.annotation.Nullable;
 
 public interface IItemFrameRenderStateExtension {
     @Nullable
-    ResourceLocation chineseFestivals$getFrameModel();
+    StandaloneModelKey<BlockStateModel> chineseFestivals$getFrameModel();
 
-    void chineseFestivals$setFrameModel(@Nullable ResourceLocation frameModel);
+    void chineseFestivals$setFrameModel(@Nullable StandaloneModelKey<BlockStateModel> frameModel);
 }

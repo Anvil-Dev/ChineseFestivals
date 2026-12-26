@@ -20,7 +20,6 @@
     "ItemModelResolverMixin",
     "LanguageMixin",
     "LayerDefinitionsMixin",
-    "LevelRendererMixin",
     "PaintingRendererMixin",
     "SkyRendererMixin"
   ],

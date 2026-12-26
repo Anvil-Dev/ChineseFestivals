@@ -6,6 +6,8 @@ import dev.anvilcraft.festivals.features.Features;
 import dev.anvilcraft.festivals.features.IFeature;
 import dev.anvilcraft.festivals.festivals.Festivals;
 import dev.anvilcraft.festivals.festivals.IFestival;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -14,8 +16,11 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
@@ -24,6 +29,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -52,6 +58,19 @@ public class ChineseFestivals {
     @SubscribeEvent
     public void registerCommand(RegisterClientCommandsEvent event) {
         DebugCommands.register(event.getDispatcher());
+    }
+
+    @SubscribeEvent
+    public void onClientTick(ClientTickEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) return;
+        if (minecraft.level.getGameTime() % 600 == 0) {
+            new Thread(Festivals::refresh).start();
+        }
+        if (Festivals.hasChanged) {
+            Festivals.hasChanged = false;
+            minecraft.levelRenderer.allChanged();
+        }
     }
 
     public static ResourceLocation of(String id) {
@@ -100,10 +119,13 @@ public class ChineseFestivals {
     @EventBusSubscriber(modid = ChineseFestivals.MOD_ID, value = Dist.CLIENT)
     public static class ModEvents {
         @SubscribeEvent
-        public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
+        public static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
             Features.FEATURES.forEach(Supplier::get);
-            for (ResourceLocation location : IFeature.BLOCK_MODEL_REGISTER.values()) {
-                event.register(location);
+            for (Map.Entry<ResourceLocation, StandaloneModelKey<BlockStateModel>> entry : IFeature.BLOCK_MODEL_REGISTER.entrySet()) {
+                ResourceLocation modelId = IFeature.BLOCK_MODEL_LOCATIONS.get(entry.getKey());
+                if (modelId != null) {
+                    event.register(entry.getValue(), SimpleUnbakedStandaloneModel.blockStateModel(modelId));
+                }
             }
         }
     }
